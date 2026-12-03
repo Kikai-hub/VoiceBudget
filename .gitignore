@@ -12,3 +12,9 @@ app/build/
 app/release/
 *.apk
 *.aab
+
+# Signing keys — never commit
+*.jks
+*.keystore
+keystore/
+keystore.properties
