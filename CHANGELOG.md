@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0 (versionCode 16) — December 2026
+## 2.0.0 (versionCode 17) — December 2026
 
 ### Security
 - PIN brute-force protection: after 5 wrong PINs input pauses for 30 s, then 1 min, 5 min and 15 min. The counter survives app restarts and reboots and uses the monotonic clock, so changing the system time doesn't help.
