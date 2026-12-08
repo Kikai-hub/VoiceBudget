@@ -23,7 +23,7 @@ androidxTestExtJunit = "1.3.0"
 espressoCore = "3.7.0"
 mockk = "1.14.11"
 turbine = "1.2.1"
-orgJson = "20240303"
+orgJson = "20260814"
 kotlinxCoroutinesTest = "1.11.0"
 
 [libraries]
