@@ -7,22 +7,29 @@ import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.ViewModel
 import com.voicebudget.R
 import androidx.lifecycle.viewModelScope
+import com.voicebudget.data.csv.CsvTooLargeException
+import com.voicebudget.data.csv.LimitedInputStream
+import com.voicebudget.data.csv.MAX_CSV_IMPORT_BYTES
 import com.voicebudget.data.csv.TransactionCsv
 import com.voicebudget.domain.model.Currency
 import com.voicebudget.presentation.components.categoryLabel
 import com.voicebudget.domain.model.ThemeMode
-import com.voicebudget.domain.usecase.AddTransactionUseCase
 import com.voicebudget.domain.usecase.ClearAllDataUseCase
 import com.voicebudget.domain.usecase.GetTransactionsUseCase
+import com.voicebudget.domain.usecase.ImportTransactionsUseCase
+import com.voicebudget.data.backup.InvalidBackupException
+import com.voicebudget.domain.repository.BackupRepository
 import com.voicebudget.domain.usecase.ObserveExchangeRateLastUpdatedUseCase
 import com.voicebudget.domain.usecase.ObserveSettingsUseCase
 import com.voicebudget.domain.usecase.RefreshExchangeRatesUseCase
 import com.voicebudget.domain.usecase.UpdateCurrencyUseCase
 import com.voicebudget.domain.usecase.UpdateRecognitionLanguageUseCase
+import com.voicebudget.domain.usecase.UpdatePreferOfflineRecognitionUseCase
 import com.voicebudget.domain.usecase.UpdateThemeModeUseCase
 import com.voicebudget.utils.withAppLocale
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -32,6 +39,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
@@ -44,8 +52,10 @@ class SettingsViewModel @Inject constructor(
     private val updateRecognitionLanguageUseCase: UpdateRecognitionLanguageUseCase,
     private val clearAllDataUseCase: ClearAllDataUseCase,
     private val getTransactionsUseCase: GetTransactionsUseCase,
-    private val addTransactionUseCase: AddTransactionUseCase,
+    private val importTransactionsUseCase: ImportTransactionsUseCase,
     private val refreshExchangeRatesUseCase: RefreshExchangeRatesUseCase,
+    private val backupRepository: BackupRepository,
+    private val updatePreferOfflineRecognitionUseCase: UpdatePreferOfflineRecognitionUseCase,
 ) : ViewModel() {
 
     private val _isRefreshingRates = MutableStateFlow(false)
@@ -81,6 +91,10 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { updateCurrencyUseCase(currency) }
     }
 
+    fun setPreferOfflineRecognition(enabled: Boolean) {
+        viewModelScope.launch { updatePreferOfflineRecognitionUseCase(enabled) }
+    }
+
     fun setThemeMode(themeMode: ThemeMode) {
         viewModelScope.launch { updateThemeModeUseCase(themeMode) }
     }
@@ -97,14 +111,29 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    fun exportToCsv(uri: Uri) {
+    /** Years that have transactions, newest first — offered as CSV export periods. */
+    val exportYears: StateFlow<List<Int>> = getTransactionsUseCase()
+        .map { list -> list.map { java.time.Instant.ofEpochMilli(it.createdAt).atZone(java.time.ZoneId.systemDefault()).year }.distinct().sortedDescending() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** [year] null = all time. */
+    fun exportToCsv(uri: Uri, year: Int? = null) {
         viewModelScope.launch {
             runCatching {
-                val transactions = getTransactionsUseCase().first()
+                val transactions = getTransactionsUseCase().first().filter { transaction ->
+                    year == null ||
+                        java.time.Instant.ofEpochMilli(transaction.createdAt).atZone(java.time.ZoneId.systemDefault()).year == year
+                }
                 val localizedContext = context.withAppLocale()
-                val csv = TransactionCsv.toCsv(transactions) { category -> categoryLabel(localizedContext, category) }
-                context.contentResolver.openOutputStream(uri)?.use { it.write(csv.toByteArray()) }
-                    ?: error("Could not open file for writing")
+                withContext(Dispatchers.IO) {
+                    val output = context.contentResolver.openOutputStream(uri)
+                        ?: error("Could not open file for writing")
+                    output.bufferedWriter(Charsets.UTF_8).use { writer ->
+                        // BOM so Excel opens non-Latin text (e.g. Cyrillic) as UTF-8.
+                        writer.write(UTF8_BOM)
+                        TransactionCsv.write(writer, transactions) { category -> categoryLabel(localizedContext, category) }
+                    }
+                }
             }.onSuccess {
                 _message.value = context.withAppLocale().getString(R.string.msg_export_success)
             }.onFailure {
@@ -116,15 +145,65 @@ class SettingsViewModel @Inject constructor(
     fun importFromCsv(uri: Uri) {
         viewModelScope.launch {
             runCatching {
-                val content = context.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() }
-                    ?: error("Could not open file for reading")
-                val transactions = TransactionCsv.fromCsv(content)
-                transactions.forEach { addTransactionUseCase(it) }
-                transactions.size
-            }.onSuccess { count ->
-                _message.value = context.withAppLocale().getString(R.string.msg_import_success, count)
+                val parsed = withContext(Dispatchers.IO) {
+                    val input = context.contentResolver.openInputStream(uri)
+                        ?: error("Could not open file for reading")
+                    LimitedInputStream(input, MAX_CSV_IMPORT_BYTES).reader(Charsets.UTF_8).use { TransactionCsv.parse(it) }
+                }
+                val localizedContext = context.withAppLocale()
+                importTransactionsUseCase(parsed.transactions, parsed.invalidRows) { transaction ->
+                    transaction.description.ifBlank { categoryLabel(localizedContext, transaction.category) }
+                }
+            }.onSuccess { report ->
+                val localized = context.withAppLocale()
+                _message.value = if (report.duplicates == 0 && report.invalid == 0) {
+                    localized.getString(R.string.msg_import_success, report.imported)
+                } else {
+                    localized.getString(R.string.msg_import_report, report.imported, report.duplicates, report.invalid)
+                }
             }.onFailure {
-                _message.value = context.withAppLocale().getString(R.string.msg_import_failed, it.message.toString())
+                val localized = context.withAppLocale()
+                _message.value = if (it is CsvTooLargeException) {
+                    localized.getString(R.string.msg_import_too_large)
+                } else {
+                    localized.getString(R.string.msg_import_failed, it.message.toString())
+                }
+            }
+        }
+    }
+
+    fun exportBackup(uri: Uri) {
+        viewModelScope.launch {
+            runCatching {
+                val output = withContext(Dispatchers.IO) { context.contentResolver.openOutputStream(uri) }
+                    ?: error("Could not open file for writing")
+                backupRepository.exportTo(output)
+            }.onSuccess { summary ->
+                _message.value = context.withAppLocale()
+                    .getString(R.string.msg_backup_saved, summary.wallets, summary.transactions)
+            }.onFailure {
+                _message.value = context.withAppLocale().getString(R.string.msg_backup_failed, it.message.toString())
+            }
+        }
+    }
+
+    /** Replaces all data with the backup — the screen asks for confirmation first. */
+    fun restoreBackup(uri: Uri) {
+        viewModelScope.launch {
+            runCatching {
+                val input = withContext(Dispatchers.IO) { context.contentResolver.openInputStream(uri) }
+                    ?: error("Could not open file for reading")
+                backupRepository.restoreFrom(input)
+            }.onSuccess { summary ->
+                _message.value = context.withAppLocale()
+                    .getString(R.string.msg_backup_restored, summary.wallets, summary.transactions)
+            }.onFailure {
+                val localized = context.withAppLocale()
+                _message.value = when (it) {
+                    is InvalidBackupException -> localized.getString(R.string.msg_backup_invalid)
+                    is CsvTooLargeException -> localized.getString(R.string.msg_backup_too_large)
+                    else -> localized.getString(R.string.msg_backup_failed, it.message.toString())
+                }
             }
         }
     }
@@ -133,3 +212,4 @@ class SettingsViewModel @Inject constructor(
         _message.value = null
     }
 }
+private const val UTF8_BOM = "\uFEFF"

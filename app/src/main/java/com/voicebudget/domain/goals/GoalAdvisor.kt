@@ -3,6 +3,8 @@ package com.voicebudget.domain.goals
 import com.voicebudget.domain.repository.GoalRepository
 import com.voicebudget.domain.repository.SettingsRepository
 import com.voicebudget.domain.repository.TransactionRepository
+import com.voicebudget.di.ComputeDispatcher
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -20,6 +22,7 @@ class GoalAdvisor @Inject constructor(
     private val transactionRepository: TransactionRepository,
     private val settingsRepository: SettingsRepository,
     private val strategyBuilder: GoalStrategyBuilder,
+    @param:ComputeDispatcher private val computeDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {
     operator fun invoke(): Flow<List<GoalWithStrategy>> =
         combine(
@@ -28,5 +31,5 @@ class GoalAdvisor @Inject constructor(
             settingsRepository.observeSettings(),
         ) { goals, transactions, _ ->
             goals.map { goal -> GoalWithStrategy(goal, strategyBuilder.build(goal, transactions)) }
-        }.flowOn(Dispatchers.Default)
+        }.flowOn(computeDispatcher)
 }

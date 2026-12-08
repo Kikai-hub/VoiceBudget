@@ -13,13 +13,30 @@
     <string name="income">Ingresos</string>
     <string name="expenses">Gastos</string>
     <string name="balance">Saldo</string>
+    <string name="cd_previous_month">Mes anterior</string>
+    <string name="cd_next_month">Mes siguiente</string>
 
     <string name="settings_currency">Moneda</string>
     <string name="settings_language">Idioma</string>
+    <string name="settings_offline_recognition">Reconocer voz solo en el dispositivo</string>
+    <string name="settings_offline_recognition_hint">El audio no sale del teléfono. Necesita el paquete de voz sin conexión del idioma elegido. Si está desactivado, el audio se envía al servicio de reconocimiento del sistema (normalmente Google).</string>
+    <string name="error_offline_recognition_unavailable">No hay paquete de voz sin conexión para este idioma. Descárgalo en los ajustes de reconocimiento de voz o desactiva «Reconocer voz solo en el dispositivo».</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_data">Datos</string>
     <string name="settings_export_csv">Exportar base de datos (CSV)</string>
+    <string name="dialog_export_period_title">Periodo de exportación</string>
+    <string name="export_period_all_time">Todo el tiempo</string>
     <string name="settings_import_csv">Importar base de datos (CSV)</string>
+    <string name="settings_backup_export">Guardar copia completa (JSON)</string>
+    <string name="settings_backup_restore">Restaurar desde copia</string>
+    <string name="dialog_restore_backup_title">¿Restaurar desde la copia?</string>
+    <string name="dialog_restore_backup_message">Todos los datos actuales (monederos, transacciones, metas, categorías, límites y pagos recurrentes) se reemplazarán por los del archivo de copia. Esta acción no se puede deshacer.</string>
+    <string name="action_restore">Restaurar</string>
+    <string name="msg_backup_saved">Copia guardada: %1$d monederos, %2$d transacciones.</string>
+    <string name="msg_backup_restored">Restaurado: %1$d monederos, %2$d transacciones.</string>
+    <string name="msg_backup_failed">Error de copia de seguridad: %1$s</string>
+    <string name="msg_backup_invalid">Este archivo no es una copia válida de VoiceBudget. No se cambió nada.</string>
+    <string name="msg_backup_too_large">El archivo de copia supera los 50 MB. No se cambió nada.</string>
     <string name="settings_clear_all_data">Borrar todos los datos</string>
     <string name="dialog_clear_all_data_title">¿Borrar todos los datos?</string>
     <string name="dialog_clear_all_data_message">Esto eliminará permanentemente todas las transacciones. Esta acción no se puede deshacer.</string>
@@ -56,6 +73,8 @@
     <string name="msg_export_failed">Error al exportar: %1$s</string>
     <string name="msg_import_success">Se importaron %1$d transacciones.</string>
     <string name="msg_import_failed">Error al importar: %1$s</string>
+    <string name="msg_import_report">Importadas: %1$d. Duplicados omitidos: %2$d. Filas no válidas: %3$d.</string>
+    <string name="msg_import_too_large">Error de importación: el archivo supera los 10 MB.</string>
 
     <string name="transactions_empty_filtered">Ninguna transacción coincide con estos filtros.</string>
     <string name="dialog_delete_transaction_title">¿Eliminar transacción?</string>
@@ -79,9 +98,14 @@
     <string name="field_description">Descripción</string>
     <string name="type_expense">Gasto</string>
 
-    <string name="stats_expense_breakdown">Desglose de gastos (este mes)</string>
+    <string name="stats_expense_breakdown">Desglose de gastos</string>
     <string name="stats_no_expenses">No se registraron gastos este mes.</string>
     <string name="stats_income_vs_expenses">Ingresos frente a gastos (últimos 6 meses)</string>
+    <string name="stats_year_title">Resumen de %1$d</string>
+    <string name="stats_year_saved">Ahorrado</string>
+    <string name="stats_year_change">%1$s vs %2$d</string>
+    <string name="stats_year_top_category">Mayor gasto: %1$s</string>
+    <string name="stats_year_empty">Aún no hay ingresos ni gastos en %1$d.</string>
 
     <string name="goals_title">Metas financieras</string>
     <string name="goals_add_goal">Añadir meta</string>
@@ -265,8 +289,18 @@
     <string name="security_enter_pin_title">Ingresa el PIN</string>
     <string name="security_pin_mismatch">Los PIN no coinciden. Inténtalo de nuevo.</string>
     <string name="security_wrong_pin">PIN incorrecto</string>
+    <string name="security_pin_locked_out">Demasiados intentos. Inténtalo de nuevo en %1$s</string>
     <string name="security_use_biometric_button">Usar biometría</string>
     <string name="security_change_pin_button">Cambiar PIN</string>
+    <string name="security_biometric_unavailable">El desbloqueo biométrico requiere un sensor de huella o rostro seguro; no está disponible en este dispositivo.</string>
+    <string name="security_biometric_not_enrolled">Primero añade una huella o tu rostro en los ajustes del teléfono y luego activa aquí el desbloqueo biométrico.</string>
+    <string name="security_biometric_invalidated">La biometría de este dispositivo ha cambiado. Desbloquea con tu PIN y vuelve a activar el desbloqueo biométrico en Ajustes.</string>
+    <string name="security_use_pin_button">Usar PIN</string>
+    <string name="security_autolock_title">Bloqueo automático</string>
+    <string name="security_autolock_immediately">Inmediatamente</string>
+    <string name="security_autolock_30s">Después de 30 segundos</string>
+    <string name="security_autolock_1m">Después de 1 minuto</string>
+    <string name="security_autolock_5m">Después de 5 minutos</string>
 
     <string name="notification_budget_limit_channel_name">Alertas de límite de presupuesto</string>
     <string name="notification_budget_limit_channel_description">Avisa cuando el gasto se acerca o supera el límite de presupuesto de una categoría</string>

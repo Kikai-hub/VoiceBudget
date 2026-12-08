@@ -4,6 +4,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.RadioButton
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -24,6 +34,15 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.voicebudget.R
+import com.voicebudget.domain.security.AutoLockTimeout
+import com.voicebudget.presentation.security.BiometricKeyManager
+
+private fun AutoLockTimeout.labelRes(): Int = when (this) {
+    AutoLockTimeout.IMMEDIATELY -> R.string.security_autolock_immediately
+    AutoLockTimeout.SECONDS_30 -> R.string.security_autolock_30s
+    AutoLockTimeout.MINUTE_1 -> R.string.security_autolock_1m
+    AutoLockTimeout.MINUTES_5 -> R.string.security_autolock_5m
+}
 
 @Composable
 fun SecuritySettingsHost(
@@ -32,12 +51,18 @@ fun SecuritySettingsHost(
 ) {
     val settings by viewModel.settings.collectAsState()
     val pinSetupState by viewModel.pinSetupState.collectAsState()
+    val context = LocalContext.current
+    val biometricAvailable = remember { BiometricKeyManager.isStrongBiometricAvailable(context) }
+    val biometricNeedsEnrollment = remember { BiometricKeyManager.needsEnrollment(context) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings_security)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -46,7 +71,14 @@ fun SecuritySettingsHost(
                     Text(stringResource(R.string.security_pin_toggle), style = MaterialTheme.typography.bodyLarge)
                     Switch(
                         checked = settings.isPinSet,
-                        onCheckedChange = { enabled -> if (enabled) viewModel.startSettingPin() else viewModel.disableProtection() },
+                        onCheckedChange = { enabled ->
+                            if (enabled) {
+                                viewModel.startSettingPin()
+                            } else {
+                                BiometricKeyManager.deleteKey()
+                                viewModel.disableProtection()
+                            }
+                        },
                     )
                 }
                 if (settings.isPinSet) {
@@ -55,8 +87,51 @@ fun SecuritySettingsHost(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(stringResource(R.string.security_biometric_toggle), style = MaterialTheme.typography.bodyLarge)
-                        Switch(checked = settings.isBiometricEnabled, onCheckedChange = viewModel::setBiometricEnabled)
+                        Text(
+                            stringResource(R.string.security_biometric_toggle),
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Switch(
+                            checked = settings.isBiometricEnabled && biometricAvailable,
+                            enabled = biometricAvailable,
+                            onCheckedChange = { enabled ->
+                                if (enabled) {
+                                    if (BiometricKeyManager.ensureKey()) viewModel.setBiometricEnabled(true)
+                                } else {
+                                    BiometricKeyManager.deleteKey()
+                                    viewModel.setBiometricEnabled(false)
+                                }
+                            },
+                        )
+                    }
+                    if (!biometricAvailable) {
+                        Text(
+                            stringResource(
+                                if (biometricNeedsEnrollment) R.string.security_biometric_not_enrolled else R.string.security_biometric_unavailable,
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Text(stringResource(R.string.security_autolock_title), style = MaterialTheme.typography.bodyLarge)
+                    Column(Modifier.selectableGroup()) {
+                        AutoLockTimeout.entries.forEach { option ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .selectable(
+                                        selected = settings.autoLockTimeout == option,
+                                        onClick = { viewModel.setAutoLockTimeout(option) },
+                                        role = Role.RadioButton,
+                                    ),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                RadioButton(selected = settings.autoLockTimeout == option, onClick = null)
+                                Text(stringResource(option.labelRes()), modifier = Modifier.padding(start = 8.dp))
+                            }
+                        }
                     }
                     TextButton(onClick = viewModel::startSettingPin) {
                         Text(stringResource(R.string.security_change_pin_button))

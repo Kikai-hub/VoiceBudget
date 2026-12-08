@@ -1,6 +1,6 @@
 # VoiceBudget
 
-Record an expense or income transaction by voice in a few seconds — no registration, no backend, fully offline.
+Record an expense or income transaction by voice in a few seconds — no registration, no backend; your data stays on the device.
 
 Say **"Coffee 350"** or **"Кофе 350"**, confirm the parsed amount/category, and it's saved to a local database.
 
@@ -8,10 +8,12 @@ Say **"Coffee 350"** or **"Кофе 350"**, confirm the parsed amount/category, 
 
 - **Voice input** — Android `SpeechRecognizer`, with a confirmation step before anything is saved.
 - **Offline rule-based parser** — no AI/network calls. Understands Russian and English (`Coffee 350`, `Такси 850`, `Зарплата 120000`, ...).
-- **Dashboard** — current month income/expense/balance, recent transactions.
+- **Dashboard** — income/expense for any month (prev/next, tap the month to return to today), running balance, recent transactions.
 - **Transactions** — full list with category and date-range filters, edit, delete.
-- **Statistics** — expense breakdown (pie chart) and income vs. expense trend (bar chart), built with [Vico](https://patrykandpatrick.com/vico/).
+- **Statistics** — expense breakdown (pie chart) and income vs. expense trend (bar chart), built with [Vico](https://patrykandpatrick.com/vico/). Year-in-review card with year-over-year comparison.
 - **Settings** — currency, voice recognition language (RU/EN), light/dark/system theme, CSV export/import via the system file picker (Storage Access Framework), clear all data.
+- **Security** — PIN lock with brute-force protection, strong biometrics (Keystore-backed), configurable auto-lock, screenshots blocked while a PIN is set.
+- **Backup** — full JSON backup/restore of wallets, transactions, goals, categories, limits and recurring payments.
 
 ## Architecture
 
@@ -72,58 +74,75 @@ com.voicebudget
 
 ### Requirements
 
-- JDK 17+
+- JDK 17+ (Android Studio's bundled JBR is fine — point `JAVA_HOME` at it)
 - Android SDK with **Platform 37** and **Build-Tools 36.0.0+** (the project targets `compileSdk = 37`; AGP 9.2 requires Build-Tools ≥ 36)
-- Internet access on first build (Gradle needs to download dependencies)
+- Internet access on first build (Gradle downloads the wrapper distribution and dependencies)
 
-### Debug APK
+### Store variants
 
-```bash
-./gradlew assembleDebug
-```
+There are two product flavors (dimension `store`), one per store, with different application ids:
 
-The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Install it with:
+| Flavor    | Application id     | Store            |
+|-----------|--------------------|------------------|
+| `rustore` | `com.voicebudget`  | RuStore          |
+| `play`    | `com.VoiceBudget`  | Google Play      |
 
-```bash
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-```
+Every Gradle task name therefore includes the flavor: `assembleRustoreDebug`, `bundlePlayRelease`, `testRustoreDebugUnitTest`, …
 
-### Release APK
-
-The release build type has `isMinifyEnabled = true` (R8 shrinking/obfuscation). To produce a release APK you first need a signing config — either:
-
-- open the project in Android Studio and use **Build > Generate Signed Bundle / APK**, or
-- add a `signingConfigs { release { ... } }` block to `app/build.gradle.kts` pointing at your keystore, then run:
+### Debug build
 
 ```bash
-./gradlew assembleRelease
+./gradlew assembleRustoreDebug
+adb install -r app/build/outputs/apk/rustore/debug/app-rustore-debug.apk
 ```
 
-Without a signing config, `assembleRelease` produces an unsigned APK that Android will refuse to install.
+### Release build (signing)
+
+Release builds are minified with R8 and signed with the key described in `local.properties`
+(never committed — it is in `.gitignore`, as are `*.jks` / `keystore/`):
+
+```properties
+sdk.dir=C\:\\path\\to\\Android\\Sdk
+RELEASE_STORE_FILE=keystore/voicebudget-release.jks
+RELEASE_STORE_PASSWORD=...
+RELEASE_KEY_ALIAS=voicebudget
+RELEASE_KEY_PASSWORD=...
+```
+
+Then:
+
+```bash
+./gradlew bundlePlayRelease        # Google Play  -> app/build/outputs/bundle/playRelease/app-play-release.aab
+./gradlew assembleRustoreRelease   # RuStore APK  -> app/build/outputs/apk/rustore/release/app-rustore-release.apk
+./gradlew bundleRustoreRelease     # RuStore AAB  -> app/build/outputs/bundle/rustoreRelease/app-rustore-release.aab
+```
+
+Without the `RELEASE_*` entries the release variants are built unsigned and the stores reject them.
+Keep a backup of the keystore and its passwords outside the repository: losing them means you can't
+publish updates under the same application id.
+
+Bump `versionCode` (and `versionName`) in `app/build.gradle.kts` for every store upload.
 
 ### Running tests
 
 ```bash
-./gradlew testDebugUnitTest          # all unit tests
+./gradlew testRustoreDebugUnitTest   # all JVM unit tests
 ./gradlew jacocoTestReport           # coverage report -> app/build/reports/jacoco/jacocoTestReport/html/index.html
 ```
 
+CI (GitHub Actions, `.github/workflows/ci.yml`) runs the unit tests and builds both flavors on every push and pull request.
+
 ## Testing approach
 
-- **Parser** (`TransactionParserTest`, 17 cases): both languages, the exact examples from the spec, and edge cases (no amount, unknown category, decimal amounts, currency noise words, word order).
-- **CSV** (`TransactionCsvTest`): round-trips, including descriptions containing commas/quotes.
-- **Repository** (`TransactionRepositoryImplTest`): exercised against a fake in-memory `TransactionDao` (no Room/Robolectric/emulator available in this environment) — verifies Entity↔Domain mapping and CRUD behavior.
-- **ViewModels** (Dashboard/Transactions/AddTransaction/Statistics/Settings): real use cases wired to fake repositories, driven with `kotlinx-coroutines-test` + Turbine.
-- Coverage is measured over `domain` + `data` + ViewModels — Compose UI (`*Screen.kt`, `theme/`, `components/`, `navigation/`) is excluded from the JaCoCo gate, since Composables are exercised through manual/instrumented testing, not JVM unit tests. Within that scope, line coverage is ~79% (target: 70%).
+- **Parser** (`TransactionParserTest`): both languages, spec examples and edge cases.
+- **Security**: PIN brute-force policy and persistence (`PinLockoutPolicyTest`, `VerifyPinUseCaseTest`, `SecurityRepositoryImplTest`), lock screen and auto-lock timeout (`AppLockViewModelTest`, `AppLockStateTest`).
+- **CSV / backup**: CSV round trips incl. multi-line fields, formula-injection guard, BOM/CRLF, limits and de-duplication (`TransactionCsv*Test`, `ImportTransactionsUseCaseTest`); full JSON backup format and validation (`BackupJsonTest`).
+- **Dates**: recurring payments across New Year and month ends (`MaterializeDueRecurringTransactionsUseCaseTest`), year totals (`GetYearSummaryUseCaseTest`).
+- **Repository / ViewModels**: real use cases wired to fake repositories, driven with `kotlinx-coroutines-test` + Turbine. CPU-bound analysis runs on an injected dispatcher (`@ComputeDispatcher`) so tests stay deterministic.
+- Coverage is measured over `domain` + `data` + ViewModels — Compose UI is excluded from the JaCoCo gate and checked by instrumented tests and manually on an emulator.
 
-## Known limitations / things to be aware of
+## Notes
 
-- **No `androidTest` (instrumented) suite.** This was developed without an emulator or physical device available, so Compose UI tests and a real-Room instrumented test were not added. The unit test suite (47 tests) covers parser/repository/CSV/ViewModel logic instead.
-- **AGP 9's built-in Kotlin.** Since AGP 9.0, Kotlin compilation is built into the Android Gradle Plugin and the separate `org.jetbrains.kotlin.android` plugin is no longer applied — `gradle/libs.versions.toml` and `app/build.gradle.kts` reflect this. If you see tooling that expects the old plugin (very old AGP-upgrade-assistant versions, certain linters), that's why.
-- **`./gradlew` distribution download.** The Gradle wrapper is configured normally (`gradle/wrapper/gradle-wrapper.properties`, `distributionUrl=...gradle-9.5.1-bin.zip`) and will work on a normal internet connection. It was *not* exercised end-to-end while building this project, because the sandboxed dev environment could not sustain the large download; verification builds used a locally installed Gradle 9.5.1 instead.
-- **Currency conversion** is display-only (changing the symbol does not convert amounts).
-
-## Future extensions
-
-Out of scope for this MVP, listed in the original spec: OCR receipt scanning, cloud sync, multi-device support, family budgeting, AI categorization, recurring transactions, bank integrations, subscriptions, push notifications, expense predictions, financial insights.
-# VoiceBudget
+- **AGP 9's built-in Kotlin.** Since AGP 9.0, Kotlin compilation is built into the Android Gradle Plugin and the separate `org.jetbrains.kotlin.android` plugin is no longer applied.
+- **Network.** The only network request is the public exchange-rate table (`open.er-api.com`, HTTPS only). Voice recognition uses the system recognizer; Settings → "Recognize speech on device only" keeps audio on the phone when an offline speech pack is installed.
+- **Backups.** App data is excluded from Android cloud backup (see `res/xml/data_extraction_rules.xml`); use Settings → "Save full backup (JSON)" to move data between phones.

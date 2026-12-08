@@ -14,13 +14,30 @@
     <string name="income">Thu nhập</string>
     <string name="expenses">Chi tiêu</string>
     <string name="balance">Số dư</string>
+    <string name="cd_previous_month">Tháng trước</string>
+    <string name="cd_next_month">Tháng sau</string>
 
     <string name="settings_currency">Đơn vị tiền tệ</string>
     <string name="settings_language">Ngôn ngữ</string>
+    <string name="settings_offline_recognition">Chỉ nhận dạng giọng nói trên thiết bị</string>
+    <string name="settings_offline_recognition_hint">Âm thanh không rời khỏi điện thoại. Cần gói giọng nói ngoại tuyến cho ngôn ngữ đã chọn. Khi tắt, âm thanh được gửi đến dịch vụ nhận dạng của hệ thống (thường là Google).</string>
+    <string name="error_offline_recognition_unavailable">Không có gói giọng nói ngoại tuyến cho ngôn ngữ này. Hãy tải trong cài đặt nhận dạng giọng nói hoặc tắt \"Chỉ nhận dạng giọng nói trên thiết bị\".</string>
     <string name="settings_theme">Giao diện</string>
     <string name="settings_data">Dữ liệu</string>
     <string name="settings_export_csv">Xuất dữ liệu (CSV)</string>
+    <string name="dialog_export_period_title">Khoảng thời gian xuất</string>
+    <string name="export_period_all_time">Toàn bộ thời gian</string>
     <string name="settings_import_csv">Nhập dữ liệu (CSV)</string>
+    <string name="settings_backup_export">Lưu bản sao lưu đầy đủ (JSON)</string>
+    <string name="settings_backup_restore">Khôi phục từ bản sao lưu</string>
+    <string name="dialog_restore_backup_title">Khôi phục từ bản sao lưu?</string>
+    <string name="dialog_restore_backup_message">Toàn bộ dữ liệu hiện tại (ví, giao dịch, mục tiêu, danh mục, hạn mức và khoản thanh toán định kỳ) sẽ được thay bằng dữ liệu từ tệp sao lưu. Không thể hoàn tác.</string>
+    <string name="action_restore">Khôi phục</string>
+    <string name="msg_backup_saved">Đã lưu bản sao lưu: %1$d ví, %2$d giao dịch.</string>
+    <string name="msg_backup_restored">Đã khôi phục: %1$d ví, %2$d giao dịch.</string>
+    <string name="msg_backup_failed">Sao lưu thất bại: %1$s</string>
+    <string name="msg_backup_invalid">Tệp này không phải bản sao lưu VoiceBudget hợp lệ. Không có gì thay đổi.</string>
+    <string name="msg_backup_too_large">Tệp sao lưu lớn hơn 50 MB. Không có gì thay đổi.</string>
     <string name="settings_clear_all_data">Xóa toàn bộ dữ liệu</string>
     <string name="dialog_clear_all_data_title">Xóa toàn bộ dữ liệu?</string>
     <string name="dialog_clear_all_data_message">Thao tác này sẽ xóa vĩnh viễn toàn bộ giao dịch. Không thể hoàn tác.</string>
@@ -57,6 +74,8 @@
     <string name="msg_export_failed">Xuất dữ liệu thất bại: %1$s</string>
     <string name="msg_import_success">Đã nhập %1$d giao dịch.</string>
     <string name="msg_import_failed">Nhập dữ liệu thất bại: %1$s</string>
+    <string name="msg_import_report">Đã nhập: %1$d. Bỏ qua trùng lặp: %2$d. Dòng không hợp lệ: %3$d.</string>
+    <string name="msg_import_too_large">Nhập thất bại: tệp lớn hơn 10 MB.</string>
 
     <string name="transactions_empty_filtered">Không có giao dịch nào phù hợp với bộ lọc này.</string>
     <string name="dialog_delete_transaction_title">Xóa giao dịch?</string>
@@ -80,9 +99,14 @@
     <string name="field_description">Mô tả</string>
     <string name="type_expense">Chi tiêu</string>
 
-    <string name="stats_expense_breakdown">Phân tích chi tiêu (tháng này)</string>
+    <string name="stats_expense_breakdown">Phân tích chi tiêu</string>
     <string name="stats_no_expenses">Chưa có khoản chi nào được ghi nhận trong tháng này.</string>
     <string name="stats_income_vs_expenses">Thu nhập so với chi tiêu (6 tháng gần đây)</string>
+    <string name="stats_year_title">Tổng kết năm %1$d</string>
+    <string name="stats_year_saved">Đã tiết kiệm</string>
+    <string name="stats_year_change">%1$s so với %2$d</string>
+    <string name="stats_year_top_category">Chi nhiều nhất: %1$s</string>
+    <string name="stats_year_empty">Chưa có thu nhập hay chi tiêu trong năm %1$d.</string>
 
     <string name="goals_title">Mục tiêu tài chính</string>
     <string name="goals_add_goal">Thêm mục tiêu</string>
@@ -266,8 +290,18 @@
     <string name="security_enter_pin_title">Nhập mã PIN</string>
     <string name="security_pin_mismatch">Mã PIN không khớp. Vui lòng thử lại.</string>
     <string name="security_wrong_pin">Mã PIN sai</string>
+    <string name="security_pin_locked_out">Quá nhiều lần thử. Thử lại sau %1$s</string>
     <string name="security_use_biometric_button">Dùng sinh trắc học</string>
     <string name="security_change_pin_button">Đổi mã PIN</string>
+    <string name="security_biometric_unavailable">Mở khóa sinh trắc học cần cảm biến vân tay hoặc khuôn mặt bảo mật cao; thiết bị này không có.</string>
+    <string name="security_biometric_not_enrolled">Hãy thêm vân tay hoặc khuôn mặt trong cài đặt điện thoại trước, rồi bật mở khóa sinh trắc học tại đây.</string>
+    <string name="security_biometric_invalidated">Dữ liệu sinh trắc học trên thiết bị đã thay đổi. Hãy mở bằng mã PIN và bật lại mở khóa sinh trắc học trong Cài đặt.</string>
+    <string name="security_use_pin_button">Dùng mã PIN</string>
+    <string name="security_autolock_title">Tự động khóa</string>
+    <string name="security_autolock_immediately">Ngay lập tức</string>
+    <string name="security_autolock_30s">Sau 30 giây</string>
+    <string name="security_autolock_1m">Sau 1 phút</string>
+    <string name="security_autolock_5m">Sau 5 phút</string>
 
     <string name="notification_budget_limit_channel_name">Cảnh báo hạn mức ngân sách</string>
     <string name="notification_budget_limit_channel_description">Cảnh báo khi chi tiêu gần đạt hoặc vượt hạn mức ngân sách của danh mục</string>

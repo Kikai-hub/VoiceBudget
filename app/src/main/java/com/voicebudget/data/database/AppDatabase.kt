@@ -24,6 +24,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun exchangeRateDao(): ExchangeRateDao
     abstract fun categoryBudgetLimitDao(): CategoryBudgetLimitDao
     abstract fun recurringTransactionDao(): RecurringTransactionDao
+    abstract fun backupDao(): com.voicebudget.data.backup.BackupDao
 
     companion object {
         const val DATABASE_NAME = "voicebudget.db"

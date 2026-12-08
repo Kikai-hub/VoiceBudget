@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -21,6 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.lifecycleScope
+import com.voicebudget.domain.repository.SecurityRepository
 import com.voicebudget.domain.model.ThemeMode
 import com.voicebudget.presentation.AppRootViewModel
 import com.voicebudget.presentation.navigation.VoiceBudgetNavHost
@@ -30,6 +33,8 @@ import com.voicebudget.presentation.security.LockScreen
 import com.voicebudget.presentation.theme.AppThemeViewModel
 import com.voicebudget.presentation.theme.VoiceBudgetTheme
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -38,12 +43,16 @@ class MainActivity : AppCompatActivity() {
     @Inject
     lateinit var appLockState: AppLockState
 
+    @Inject
+    lateinit var securityRepository: SecurityRepository
+
     private val startVoiceEntryRequested = mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         handleIntent(intent)
+        protectContentWhilePinIsSet()
         setContent {
             val themeViewModel: AppThemeViewModel = hiltViewModel()
             val themeMode by themeViewModel.themeMode.collectAsState()
@@ -77,6 +86,24 @@ class MainActivity : AppCompatActivity() {
                         startVoiceEntry = startVoiceEntryRequested.value,
                         onStartVoiceEntryConsumed = { startVoiceEntryRequested.value = false },
                     )
+                }
+            }
+        }
+    }
+
+    /**
+     * While a PIN is set, mark the window secure: blocks screenshots/screen recording and blanks
+     * the app's preview in the recent-apps switcher, so balances aren't visible without the PIN.
+     * The flag lands a moment after onCreate (DataStore read), but until the PIN check resolves
+     * the UI shows only a blank frame, so no financial data is exposed in between.
+     */
+    private fun protectContentWhilePinIsSet() {
+        lifecycleScope.launch {
+            securityRepository.isPinSet().distinctUntilChanged().collect { pinSet ->
+                if (pinSet) {
+                    window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                } else {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                 }
             }
         }

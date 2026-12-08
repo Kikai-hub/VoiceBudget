@@ -19,6 +19,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,6 +28,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
@@ -36,34 +39,60 @@ import com.voicebudget.R
 fun LockScreen(viewModel: AppLockViewModel = hiltViewModel()) {
     val pin by viewModel.pin.collectAsState()
     val error by viewModel.error.collectAsState()
+    val lockoutSecondsLeft by viewModel.lockoutSecondsLeft.collectAsState()
+    val lockedOut = lockoutSecondsLeft > 0
     val biometricEnabled by viewModel.isBiometricEnabled.collectAsState()
     val context = LocalContext.current
     val activity = context as? FragmentActivity
 
     val biometricAvailable = remember(biometricEnabled) {
-        biometricEnabled &&
-            BiometricManager.from(context).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) ==
-            BiometricManager.BIOMETRIC_SUCCESS
+        biometricEnabled && BiometricKeyManager.isStrongBiometricAvailable(context)
     }
+    // Shown under the PIN field: system error text, or "biometrics changed, use PIN".
+    var biometricMessage by remember { mutableStateOf<String?>(null) }
 
     fun launchBiometricPrompt() {
         val fragmentActivity = activity ?: return
-        val executor = ContextCompat.getMainExecutor(context)
+        val cipher = when (val result = BiometricKeyManager.createCipher()) {
+            is BiometricKeyManager.CipherResult.Ready -> result.cipher
+            BiometricKeyManager.CipherResult.Invalidated -> {
+                viewModel.onBiometricInvalidated()
+                biometricMessage = context.getString(R.string.security_biometric_invalidated)
+                return
+            }
+            BiometricKeyManager.CipherResult.Unavailable -> return // fall back to PIN silently
+        }
         val prompt = BiometricPrompt(
             fragmentActivity,
-            executor,
+            ContextCompat.getMainExecutor(context),
             object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                    viewModel.onBiometricSuccess()
+                    // Only a real biometric check makes the Keystore key usable.
+                    if (BiometricKeyManager.verifyAuthenticatedCipher(result.cryptoObject?.cipher)) {
+                        viewModel.onBiometricSuccess()
+                    }
+                }
+
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                    // Cancel / "use PIN" are the user's choice — no message; anything else
+                    // (lockout after too many attempts, hardware error) is explained.
+                    biometricMessage = when (errorCode) {
+                        BiometricPrompt.ERROR_USER_CANCELED,
+                        BiometricPrompt.ERROR_NEGATIVE_BUTTON,
+                        BiometricPrompt.ERROR_CANCELED,
+                        -> null
+                        else -> errString.toString()
+                    }
                 }
             },
         )
         val info = BiometricPrompt.PromptInfo.Builder()
             .setTitle(context.getString(R.string.security_enter_pin_title))
-            .setNegativeButtonText(context.getString(R.string.action_cancel))
-            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK)
+            .setNegativeButtonText(context.getString(R.string.security_use_pin_button))
+            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
             .build()
-        prompt.authenticate(info)
+        biometricMessage = null
+        prompt.authenticate(info, BiometricPrompt.CryptoObject(cipher))
     }
 
     LaunchedEffect(biometricAvailable) {
@@ -89,17 +118,33 @@ fun LockScreen(viewModel: AppLockViewModel = hiltViewModel()) {
             onValueChange = viewModel::onPinChange,
             singleLine = true,
             isError = error,
+            enabled = !lockedOut,
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
             modifier = Modifier
                 .fillMaxWidth(0.5f)
                 .padding(top = 24.dp, bottom = 8.dp),
         )
-        if (error) {
+        if (lockedOut) {
+            Text(
+                stringResource(R.string.security_pin_locked_out, formatLockout(lockoutSecondsLeft)),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        } else if (error) {
             Text(
                 stringResource(R.string.security_wrong_pin),
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        biometricMessage?.let { message ->
+            Text(
+                message,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 8.dp),
             )
         }
         if (biometricAvailable) {
@@ -110,3 +155,5 @@ fun LockScreen(viewModel: AppLockViewModel = hiltViewModel()) {
         }
     }
 }
+
+private fun formatLockout(seconds: Long): String = "%d:%02d".format(seconds / 60, seconds % 60)

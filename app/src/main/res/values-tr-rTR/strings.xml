@@ -13,13 +13,30 @@
     <string name="income">Gelir</string>
     <string name="expenses">Giderler</string>
     <string name="balance">Bakiye</string>
+    <string name="cd_previous_month">Önceki ay</string>
+    <string name="cd_next_month">Sonraki ay</string>
 
     <string name="settings_currency">Para birimi</string>
     <string name="settings_language">Dil</string>
+    <string name="settings_offline_recognition">Konuşmayı yalnızca cihazda tanı</string>
+    <string name="settings_offline_recognition_hint">Ses telefondan çıkmaz. Seçilen dil için çevrimdışı konuşma paketi gerekir. Kapalıyken ses sistemin tanıma hizmetine (genellikle Google) gönderilir.</string>
+    <string name="error_offline_recognition_unavailable">Bu dil için çevrimdışı konuşma paketi yok. Telefonun konuşma tanıma ayarlarından indirin veya \"Konuşmayı yalnızca cihazda tanı\" seçeneğini kapatın.</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_data">Veri</string>
     <string name="settings_export_csv">Veritabanını dışa aktar (CSV)</string>
+    <string name="dialog_export_period_title">Dışa aktarma dönemi</string>
+    <string name="export_period_all_time">Tüm zamanlar</string>
     <string name="settings_import_csv">Veritabanını içe aktar (CSV)</string>
+    <string name="settings_backup_export">Tam yedeği kaydet (JSON)</string>
+    <string name="settings_backup_restore">Yedekten geri yükle</string>
+    <string name="dialog_restore_backup_title">Yedekten geri yüklensin mi?</string>
+    <string name="dialog_restore_backup_message">Tüm mevcut veriler (cüzdanlar, işlemler, hedefler, kategoriler, limitler ve düzenli ödemeler) yedek dosyasındaki verilerle değiştirilecek. Bu işlem geri alınamaz.</string>
+    <string name="action_restore">Geri yükle</string>
+    <string name="msg_backup_saved">Yedek kaydedildi: %1$d cüzdan, %2$d işlem.</string>
+    <string name="msg_backup_restored">Geri yüklendi: %1$d cüzdan, %2$d işlem.</string>
+    <string name="msg_backup_failed">Yedekleme başarısız: %1$s</string>
+    <string name="msg_backup_invalid">Bu dosya geçerli bir VoiceBudget yedeği değil. Hiçbir şey değiştirilmedi.</string>
+    <string name="msg_backup_too_large">Yedek dosyası 50 MB\'tan büyük. Hiçbir şey değiştirilmedi.</string>
     <string name="settings_clear_all_data">Tüm verileri temizle</string>
     <string name="dialog_clear_all_data_title">Tüm veriler temizlensin mi?</string>
     <string name="dialog_clear_all_data_message">Bu işlem tüm işlemleri kalıcı olarak silecek. Bu işlem geri alınamaz.</string>
@@ -56,6 +73,8 @@
     <string name="msg_export_failed">Dışa aktarma başarısız oldu: %1$s</string>
     <string name="msg_import_success">%1$d işlem içe aktarıldı.</string>
     <string name="msg_import_failed">İçe aktarma başarısız oldu: %1$s</string>
+    <string name="msg_import_report">İçe aktarılan: %1$d. Atlanan kopyalar: %2$d. Geçersiz satırlar: %3$d.</string>
+    <string name="msg_import_too_large">İçe aktarma başarısız: dosya 10 MB’tan büyük.</string>
 
     <string name="transactions_empty_filtered">Bu filtrelere uyan işlem yok.</string>
     <string name="dialog_delete_transaction_title">İşlem silinsin mi?</string>
@@ -79,9 +98,14 @@
     <string name="field_description">Açıklama</string>
     <string name="type_expense">Gider</string>
 
-    <string name="stats_expense_breakdown">Gider dağılımı (bu ay)</string>
+    <string name="stats_expense_breakdown">Gider dağılımı</string>
     <string name="stats_no_expenses">Bu ay kaydedilmiş gider yok.</string>
     <string name="stats_income_vs_expenses">Gelir - gider karşılaştırması (son 6 ay)</string>
+    <string name="stats_year_title">%1$d özeti</string>
+    <string name="stats_year_saved">Biriktirilen</string>
+    <string name="stats_year_change">%2$d yılına göre %1$s</string>
+    <string name="stats_year_top_category">En çok harcama: %1$s</string>
+    <string name="stats_year_empty">%1$d yılında henüz gelir veya gider yok.</string>
 
     <string name="goals_title">Finansal Hedefler</string>
     <string name="goals_add_goal">Hedef ekle</string>
@@ -265,8 +289,18 @@
     <string name="security_enter_pin_title">PIN gir</string>
     <string name="security_pin_mismatch">PIN\'ler eşleşmiyor. Tekrar deneyin.</string>
     <string name="security_wrong_pin">Yanlış PIN</string>
+    <string name="security_pin_locked_out">Çok fazla deneme. %1$s sonra tekrar deneyin</string>
     <string name="security_use_biometric_button">Biyometri kullan</string>
     <string name="security_change_pin_button">PIN\'i değiştir</string>
+    <string name="security_biometric_unavailable">Biyometrik kilit açma için güçlü bir parmak izi veya yüz sensörü gerekir; bu cihazda kullanılamıyor.</string>
+    <string name="security_biometric_not_enrolled">Önce telefon ayarlarından parmak izi veya yüz ekleyin, ardından biyometrik kilit açmayı burada etkinleştirin.</string>
+    <string name="security_biometric_invalidated">Bu cihazdaki biyometri değişti. PIN ile kilidi açın ve Ayarlar\'dan biyometrik kilit açmayı yeniden etkinleştirin.</string>
+    <string name="security_use_pin_button">PIN kullan</string>
+    <string name="security_autolock_title">Otomatik kilit</string>
+    <string name="security_autolock_immediately">Hemen</string>
+    <string name="security_autolock_30s">30 saniye sonra</string>
+    <string name="security_autolock_1m">1 dakika sonra</string>
+    <string name="security_autolock_5m">5 dakika sonra</string>
 
     <string name="notification_budget_limit_channel_name">Bütçe limiti uyarıları</string>
     <string name="notification_budget_limit_channel_description">Harcamalar bir kategori bütçe limitine yaklaştığında veya aştığında uyarır</string>

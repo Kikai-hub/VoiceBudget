@@ -10,4 +10,5 @@ interface SettingsRepository {
     suspend fun setCurrency(currency: Currency)
     suspend fun setThemeMode(themeMode: ThemeMode)
     suspend fun setRecognitionLanguageTag(languageTag: String)
+    suspend fun setPreferOfflineRecognition(enabled: Boolean)
 }

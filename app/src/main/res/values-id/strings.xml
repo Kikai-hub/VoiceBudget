@@ -13,13 +13,30 @@
     <string name="income">Pemasukan</string>
     <string name="expenses">Pengeluaran</string>
     <string name="balance">Saldo</string>
+    <string name="cd_previous_month">Bulan sebelumnya</string>
+    <string name="cd_next_month">Bulan berikutnya</string>
 
     <string name="settings_currency">Mata uang</string>
     <string name="settings_language">Bahasa</string>
+    <string name="settings_offline_recognition">Kenali ucapan hanya di perangkat</string>
+    <string name="settings_offline_recognition_hint">Audio tetap di ponsel. Memerlukan paket ucapan offline untuk bahasa yang dipilih. Jika nonaktif, audio dikirim ke layanan pengenalan sistem (biasanya Google).</string>
+    <string name="error_offline_recognition_unavailable">Tidak ada paket ucapan offline untuk bahasa ini. Unduh di setelan pengenalan ucapan atau nonaktifkan \"Kenali ucapan hanya di perangkat\".</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_data">Data</string>
     <string name="settings_export_csv">Ekspor database (CSV)</string>
+    <string name="dialog_export_period_title">Periode ekspor</string>
+    <string name="export_period_all_time">Sepanjang waktu</string>
     <string name="settings_import_csv">Impor database (CSV)</string>
+    <string name="settings_backup_export">Simpan cadangan lengkap (JSON)</string>
+    <string name="settings_backup_restore">Pulihkan dari cadangan</string>
+    <string name="dialog_restore_backup_title">Pulihkan dari cadangan?</string>
+    <string name="dialog_restore_backup_message">Semua data saat ini (dompet, transaksi, target, kategori, batas, dan pembayaran berulang) akan diganti dengan data dari file cadangan. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="action_restore">Pulihkan</string>
+    <string name="msg_backup_saved">Cadangan disimpan: %1$d dompet, %2$d transaksi.</string>
+    <string name="msg_backup_restored">Dipulihkan: %1$d dompet, %2$d transaksi.</string>
+    <string name="msg_backup_failed">Pencadangan gagal: %1$s</string>
+    <string name="msg_backup_invalid">File ini bukan cadangan VoiceBudget yang valid. Tidak ada yang diubah.</string>
+    <string name="msg_backup_too_large">File cadangan lebih dari 50 MB. Tidak ada yang diubah.</string>
     <string name="settings_clear_all_data">Hapus semua data</string>
     <string name="dialog_clear_all_data_title">Hapus semua data?</string>
     <string name="dialog_clear_all_data_message">Semua transaksi akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.</string>
@@ -56,6 +73,8 @@
     <string name="msg_export_failed">Ekspor gagal: %1$s</string>
     <string name="msg_import_success">Berhasil mengimpor %1$d transaksi.</string>
     <string name="msg_import_failed">Impor gagal: %1$s</string>
+    <string name="msg_import_report">Diimpor: %1$d. Duplikat dilewati: %2$d. Baris tidak valid: %3$d.</string>
+    <string name="msg_import_too_large">Impor gagal: ukuran file lebih dari 10 MB.</string>
 
     <string name="transactions_empty_filtered">Tidak ada transaksi yang cocok dengan filter ini.</string>
     <string name="dialog_delete_transaction_title">Hapus transaksi?</string>
@@ -79,9 +98,14 @@
     <string name="field_description">Deskripsi</string>
     <string name="type_expense">Pengeluaran</string>
 
-    <string name="stats_expense_breakdown">Rincian pengeluaran (bulan ini)</string>
+    <string name="stats_expense_breakdown">Rincian pengeluaran</string>
     <string name="stats_no_expenses">Belum ada pengeluaran tercatat bulan ini.</string>
     <string name="stats_income_vs_expenses">Pemasukan vs pengeluaran (6 bulan terakhir)</string>
+    <string name="stats_year_title">Ringkasan %1$d</string>
+    <string name="stats_year_saved">Ditabung</string>
+    <string name="stats_year_change">%1$s vs %2$d</string>
+    <string name="stats_year_top_category">Pengeluaran terbesar: %1$s</string>
+    <string name="stats_year_empty">Belum ada pemasukan atau pengeluaran di %1$d.</string>
 
     <string name="goals_title">Tujuan Keuangan</string>
     <string name="goals_add_goal">Tambah tujuan</string>
@@ -265,8 +289,18 @@
     <string name="security_enter_pin_title">Masukkan PIN</string>
     <string name="security_pin_mismatch">PIN tidak cocok. Coba lagi.</string>
     <string name="security_wrong_pin">PIN salah</string>
+    <string name="security_pin_locked_out">Terlalu banyak percobaan. Coba lagi dalam %1$s</string>
     <string name="security_use_biometric_button">Gunakan biometrik</string>
     <string name="security_change_pin_button">Ubah PIN</string>
+    <string name="security_biometric_unavailable">Buka kunci biometrik memerlukan sensor sidik jari atau wajah yang kuat; tidak tersedia di perangkat ini.</string>
+    <string name="security_biometric_not_enrolled">Tambahkan sidik jari atau wajah di setelan ponsel terlebih dahulu, lalu aktifkan buka kunci biometrik di sini.</string>
+    <string name="security_biometric_invalidated">Biometrik di perangkat ini telah berubah. Buka dengan PIN dan aktifkan kembali buka kunci biometrik di Setelan.</string>
+    <string name="security_use_pin_button">Gunakan PIN</string>
+    <string name="security_autolock_title">Kunci otomatis</string>
+    <string name="security_autolock_immediately">Segera</string>
+    <string name="security_autolock_30s">Setelah 30 detik</string>
+    <string name="security_autolock_1m">Setelah 1 menit</string>
+    <string name="security_autolock_5m">Setelah 5 menit</string>
 
     <string name="notification_budget_limit_channel_name">Peringatan batas anggaran</string>
     <string name="notification_budget_limit_channel_description">Memperingatkan saat pengeluaran mendekati atau melebihi batas anggaran kategori</string>

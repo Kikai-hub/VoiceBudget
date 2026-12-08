@@ -13,13 +13,30 @@
     <string name="income">Inkomsten</string>
     <string name="expenses">Uitgaven</string>
     <string name="balance">Saldo</string>
+    <string name="cd_previous_month">Vorige maand</string>
+    <string name="cd_next_month">Volgende maand</string>
 
     <string name="settings_currency">Valuta</string>
     <string name="settings_language">Taal</string>
+    <string name="settings_offline_recognition">Spraak alleen op apparaat herkennen</string>
+    <string name="settings_offline_recognition_hint">Audio blijft op je telefoon. Vereist het offline spraakpakket voor de gekozen taal. Indien uit, gaat audio naar de spraakherkenningsdienst van het systeem (meestal Google).</string>
+    <string name="error_offline_recognition_unavailable">Geen offline spraakpakket voor deze taal. Download het in de instellingen voor spraakherkenning of zet „Spraak alleen op apparaat herkennen” uit.</string>
     <string name="settings_theme">Thema</string>
     <string name="settings_data">Gegevens</string>
     <string name="settings_export_csv">Database exporteren (CSV)</string>
+    <string name="dialog_export_period_title">Exportperiode</string>
+    <string name="export_period_all_time">Hele periode</string>
     <string name="settings_import_csv">Database importeren (CSV)</string>
+    <string name="settings_backup_export">Volledige back-up opslaan (JSON)</string>
+    <string name="settings_backup_restore">Herstellen uit back-up</string>
+    <string name="dialog_restore_backup_title">Herstellen uit back-up?</string>
+    <string name="dialog_restore_backup_message">Alle huidige gegevens (portemonnees, transacties, doelen, categorieën, limieten en terugkerende betalingen) worden vervangen door die uit het back-upbestand. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="action_restore">Herstellen</string>
+    <string name="msg_backup_saved">Back-up opgeslagen: %1$d portemonnees, %2$d transacties.</string>
+    <string name="msg_backup_restored">Hersteld: %1$d portemonnees, %2$d transacties.</string>
+    <string name="msg_backup_failed">Back-up mislukt: %1$s</string>
+    <string name="msg_backup_invalid">Dit bestand is geen geldige VoiceBudget-back-up. Er is niets gewijzigd.</string>
+    <string name="msg_backup_too_large">Het back-upbestand is groter dan 50 MB. Er is niets gewijzigd.</string>
     <string name="settings_clear_all_data">Alle gegevens wissen</string>
     <string name="dialog_clear_all_data_title">Alle gegevens wissen?</string>
     <string name="dialog_clear_all_data_message">Hiermee worden alle transacties permanent verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
@@ -56,6 +73,8 @@
     <string name="msg_export_failed">Exporteren mislukt: %1$s</string>
     <string name="msg_import_success">%1$d transacties geïmporteerd.</string>
     <string name="msg_import_failed">Importeren mislukt: %1$s</string>
+    <string name="msg_import_report">Geïmporteerd: %1$d. Duplicaten overgeslagen: %2$d. Ongeldige rijen: %3$d.</string>
+    <string name="msg_import_too_large">Importeren mislukt: het bestand is groter dan 10 MB.</string>
 
     <string name="transactions_empty_filtered">Geen transacties komen overeen met deze filters.</string>
     <string name="dialog_delete_transaction_title">Transactie verwijderen?</string>
@@ -79,9 +98,14 @@
     <string name="field_description">Omschrijving</string>
     <string name="type_expense">Uitgave</string>
 
-    <string name="stats_expense_breakdown">Uitgavenoverzicht (deze maand)</string>
+    <string name="stats_expense_breakdown">Uitgavenoverzicht</string>
     <string name="stats_no_expenses">Geen uitgaven geregistreerd deze maand.</string>
     <string name="stats_income_vs_expenses">Inkomsten versus uitgaven (laatste 6 maanden)</string>
+    <string name="stats_year_title">%1$d in vogelvlucht</string>
+    <string name="stats_year_saved">Gespaard</string>
+    <string name="stats_year_change">%1$s t.o.v. %2$d</string>
+    <string name="stats_year_top_category">Meeste uitgaven: %1$s</string>
+    <string name="stats_year_empty">Nog geen inkomsten of uitgaven in %1$d.</string>
 
     <string name="goals_title">Financiële doelen</string>
     <string name="goals_add_goal">Doel toevoegen</string>
@@ -265,8 +289,18 @@
     <string name="security_enter_pin_title">Voer pincode in</string>
     <string name="security_pin_mismatch">Pincodes komen niet overeen. Probeer het opnieuw.</string>
     <string name="security_wrong_pin">Onjuiste pincode</string>
+    <string name="security_pin_locked_out">Te veel pogingen. Probeer het opnieuw over %1$s</string>
     <string name="security_use_biometric_button">Biometrie gebruiken</string>
     <string name="security_change_pin_button">Pincode wijzigen</string>
+    <string name="security_biometric_unavailable">Biometrisch ontgrendelen vereist een veilige vingerafdruk- of gezichtssensor; die is op dit apparaat niet beschikbaar.</string>
+    <string name="security_biometric_not_enrolled">Voeg eerst een vingerafdruk of gezicht toe in de telefooninstellingen en zet daarna hier biometrisch ontgrendelen aan.</string>
+    <string name="security_biometric_invalidated">De biometrie op dit apparaat is gewijzigd. Ontgrendel met je pincode en zet biometrisch ontgrendelen opnieuw aan in Instellingen.</string>
+    <string name="security_use_pin_button">Pincode gebruiken</string>
+    <string name="security_autolock_title">Automatisch vergrendelen</string>
+    <string name="security_autolock_immediately">Direct</string>
+    <string name="security_autolock_30s">Na 30 seconden</string>
+    <string name="security_autolock_1m">Na 1 minuut</string>
+    <string name="security_autolock_5m">Na 5 minuten</string>
 
     <string name="notification_budget_limit_channel_name">Budgetlimietmeldingen</string>
     <string name="notification_budget_limit_channel_description">Waarschuwt wanneer uitgaven de budgetlimiet van een categorie naderen of overschrijden</string>

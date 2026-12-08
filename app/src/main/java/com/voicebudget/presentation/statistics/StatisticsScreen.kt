@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
@@ -49,6 +50,7 @@ import com.patrykandpatrick.vico.compose.pie.data.PieChartModelProducer
 import com.patrykandpatrick.vico.compose.pie.data.pieSeries
 import com.voicebudget.presentation.components.EmptyState
 import com.voicebudget.presentation.components.LoadingState
+import com.voicebudget.presentation.components.MonthNavigator
 import com.voicebudget.presentation.goals.GoalsSection
 import com.voicebudget.presentation.theme.VoiceBudgetTheme
 import com.voicebudget.utils.formatAmount
@@ -60,11 +62,23 @@ fun StatisticsScreen(
     viewModel: StatisticsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    StatisticsContent(uiState = uiState, modifier = modifier)
+    StatisticsContent(
+        uiState = uiState,
+        onPreviousMonth = viewModel::selectPreviousMonth,
+        onNextMonth = viewModel::selectNextMonth,
+        onCurrentMonth = viewModel::selectCurrentMonth,
+        modifier = modifier,
+    )
 }
 
 @Composable
-private fun StatisticsContent(uiState: StatisticsUiState, modifier: Modifier = Modifier) {
+private fun StatisticsContent(
+    uiState: StatisticsUiState,
+    onPreviousMonth: () -> Unit = {},
+    onNextMonth: () -> Unit = {},
+    onCurrentMonth: () -> Unit = {},
+    modifier: Modifier = Modifier,
+) {
     if (uiState.isLoading) {
         LoadingState(modifier = modifier)
         return
@@ -77,6 +91,16 @@ private fun StatisticsContent(uiState: StatisticsUiState, modifier: Modifier = M
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        MonthNavigator(
+            month = uiState.selectedMonth,
+            canGoNext = uiState.canGoToNextMonth,
+            onPrevious = onPreviousMonth,
+            onNext = onNextMonth,
+            onCurrent = onCurrentMonth,
+        )
+
+        uiState.yearSummary?.let { YearSummaryCard(it, uiState.currencySymbol) }
+
         GoalsSection()
 
         StatisticsSection(title = stringResource(R.string.stats_expense_breakdown)) {
@@ -230,5 +254,80 @@ private fun StatisticsScreenPreview() {
 private fun StatisticsScreenEmptyPreview() {
     VoiceBudgetTheme {
         StatisticsContent(uiState = StatisticsUiState(isLoading = false, monthlyTrend = sampleTrend))
+    }
+}
+
+@Composable
+private fun YearSummaryCard(summary: com.voicebudget.domain.usecase.YearSummary, currencySymbol: String) {
+    StatisticsSection(title = stringResource(R.string.stats_year_title, summary.year)) {
+        if (summary.totals.isEmpty) {
+            Text(
+                stringResource(R.string.stats_year_empty, summary.year),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+            return@StatisticsSection
+        }
+        Column(modifier = Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            YearRow(
+                label = stringResource(R.string.income),
+                value = formatAmount(summary.totals.income, currencySymbol),
+                change = summary.incomeChangePercent(),
+                previousYear = summary.year - 1,
+                higherIsGood = true,
+            )
+            YearRow(
+                label = stringResource(R.string.expenses),
+                value = formatAmount(summary.totals.expense, currencySymbol),
+                change = summary.expenseChangePercent(),
+                previousYear = summary.year - 1,
+                higherIsGood = false,
+            )
+            YearRow(
+                label = stringResource(R.string.stats_year_saved),
+                value = formatAmount(summary.totals.saved, currencySymbol),
+                change = null,
+                previousYear = summary.year - 1,
+                higherIsGood = true,
+                valueColor = if (summary.totals.saved < 0) MaterialTheme.colorScheme.error else null,
+            )
+            summary.topExpenseCategory?.let { category ->
+                Text(
+                    stringResource(R.string.stats_year_top_category, com.voicebudget.presentation.components.categoryLabel(category)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun YearRow(
+    label: String,
+    value: String,
+    change: Int?,
+    previousYear: Int,
+    higherIsGood: Boolean,
+    valueColor: androidx.compose.ui.graphics.Color? = null,
+) {
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Column(horizontalAlignment = Alignment.End) {
+            Text(
+                value,
+                style = MaterialTheme.typography.titleMedium,
+                color = valueColor ?: MaterialTheme.colorScheme.onSurface,
+            )
+            if (change != null) {
+                val good = if (higherIsGood) change >= 0 else change <= 0
+                Text(
+                    stringResource(R.string.stats_year_change, (if (change > 0) "+" else "") + "$change%", previousYear),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (good) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                )
+            }
+        }
     }
 }

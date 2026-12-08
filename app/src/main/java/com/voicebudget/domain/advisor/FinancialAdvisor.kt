@@ -3,6 +3,8 @@ package com.voicebudget.domain.advisor
 import com.voicebudget.domain.repository.AdvisorSettingsRepository
 import com.voicebudget.domain.repository.SettingsRepository
 import com.voicebudget.domain.repository.TransactionRepository
+import com.voicebudget.di.ComputeDispatcher
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -22,6 +24,7 @@ class FinancialAdvisor @Inject constructor(
     private val advisorSettingsRepository: AdvisorSettingsRepository,
     private val settingsRepository: SettingsRepository,
     private val analyzer: FinancialAnalyzer,
+    @param:ComputeDispatcher private val computeDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {
     operator fun invoke(): Flow<List<FinancialAdvice>> =
         combine(
@@ -37,5 +40,5 @@ class FinancialAdvisor @Inject constructor(
                 dismissedIds = dismissedIds,
             )
             analyzer.analyze(context)
-        }.flowOn(Dispatchers.Default)
+        }.flowOn(computeDispatcher)
 }

@@ -2,8 +2,6 @@ package com.voicebudget.domain.usecase
 
 import com.voicebudget.domain.model.Currency
 import com.voicebudget.domain.model.Transaction
-import com.voicebudget.domain.model.TransactionType
-import com.voicebudget.domain.model.TransferDirection
 import com.voicebudget.domain.repository.ExchangeRateRepository
 import com.voicebudget.domain.repository.TransactionRepository
 import com.voicebudget.domain.repository.WalletRepository
@@ -53,15 +51,5 @@ class GetCombinedBalanceUseCase @Inject constructor(
             }
         }
 
-    private fun List<Transaction>.walletBalance(): Double = sumOf { transaction ->
-        when (transaction.type) {
-            TransactionType.INCOME -> transaction.amount
-            TransactionType.EXPENSE -> -transaction.amount
-            TransactionType.TRANSFER -> if (transaction.transferDirection == TransferDirection.IN) {
-                transaction.amount
-            } else {
-                -transaction.amount
-            }
-        }
-    }
+    private fun List<Transaction>.walletBalance(): Double = sumOf { it.signedAmount() }
 }

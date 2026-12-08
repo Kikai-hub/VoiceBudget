@@ -23,4 +23,8 @@ class FakeSettingsRepository(initial: AppSettings = AppSettings()) : SettingsRep
     override suspend fun setRecognitionLanguageTag(languageTag: String) {
         state.value = state.value.copy(recognitionLanguageTag = languageTag)
     }
+
+    override suspend fun setPreferOfflineRecognition(enabled: Boolean) {
+        state.value = state.value.copy(preferOfflineRecognition = enabled)
+    }
 }

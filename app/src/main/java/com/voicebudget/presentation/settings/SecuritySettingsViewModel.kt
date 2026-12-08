@@ -6,6 +6,8 @@ import com.voicebudget.domain.usecase.ClearPinUseCase
 import com.voicebudget.domain.usecase.ObserveSecuritySettingsUseCase
 import com.voicebudget.domain.usecase.SecuritySettings
 import com.voicebudget.domain.usecase.SetBiometricEnabledUseCase
+import com.voicebudget.domain.usecase.SetAutoLockTimeoutUseCase
+import com.voicebudget.domain.security.AutoLockTimeout
 import com.voicebudget.domain.usecase.SetPinUseCase
 import com.voicebudget.presentation.security.PIN_LENGTH
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -29,6 +31,7 @@ class SecuritySettingsViewModel @Inject constructor(
     private val setPinUseCase: SetPinUseCase,
     private val clearPinUseCase: ClearPinUseCase,
     private val setBiometricEnabledUseCase: SetBiometricEnabledUseCase,
+    private val setAutoLockTimeoutUseCase: SetAutoLockTimeoutUseCase,
 ) : ViewModel() {
 
     val settings: StateFlow<SecuritySettings> = observeSecuritySettingsUseCase()
@@ -76,5 +79,9 @@ class SecuritySettingsViewModel @Inject constructor(
 
     fun setBiometricEnabled(enabled: Boolean) {
         viewModelScope.launch { setBiometricEnabledUseCase(enabled) }
+    }
+
+    fun setAutoLockTimeout(timeout: AutoLockTimeout) {
+        viewModelScope.launch { setAutoLockTimeoutUseCase(timeout) }
     }
 }

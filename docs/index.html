@@ -33,17 +33,21 @@
 
 <section id="ru" class="active">
 <h1>Политика конфиденциальности VoiceBudget</h1>
-<p class="meta">Дата последнего обновления: 19 июня 2026 г.</p>
+<p class="meta">Дата последнего обновления: 8 декабря 2026 г.</p>
 
 <p>Это приложение разработано Kikai Developer («мы», «разработчик»). Эта политика объясняет, какие данные обрабатывает приложение VoiceBudget («приложение») и как они используются.</p>
 
 <h2>Какие данные обрабатывает приложение</h2>
 
-<p><strong>Голосовой ввод.</strong> Когда вы используете голосовой ввод для добавления транзакции, приложение передаёт аудио стандартному сервису распознавания речи, установленному на вашем устройстве (как правило, сервис Google). Приложение само не записывает и не сохраняет аудио на диск — оно используется только для разового преобразования речи в текст в момент произнесения. Обработка этого аудио сторонним сервисом распознавания речи регулируется политикой конфиденциальности производителя этого сервиса (например, Google), а не данной политикой.</p>
+<p><strong>Голосовой ввод.</strong> Когда вы используете голосовой ввод для добавления транзакции, приложение передаёт аудио стандартному сервису распознавания речи, установленному на вашем устройстве (как правило, сервис Google). Приложение само не записывает и не сохраняет аудио на диск — оно используется только для разового преобразования речи в текст в момент произнесения. Обработка этого аудио сторонним сервисом распознавания речи регулируется политикой конфиденциальности производителя этого сервиса (например, Google), а не данной политикой. В настройках можно включить «Распознавать речь только на устройстве» — тогда при наличии офлайн-пакета распознавания аудио не покидает телефон.</p>
 
-<p><strong>Финансовые данные.</strong> Все транзакции, которые вы вводите (сумма, категория, описание, дата), а также настройки приложения (валюта, тема, язык) хранятся <strong>только локально на вашем устройстве</strong>, в локальной базе данных приложения. Эти данные никогда не передаются разработчику, на сервера приложения или каким-либо третьим лицам — приложение не имеет доступа к интернету и не выполняет сетевых запросов.</p>
+<p><strong>Финансовые данные.</strong> Все транзакции, которые вы вводите (сумма, категория, описание, дата), а также настройки приложения (валюта, тема, язык) хранятся <strong>только локально на вашем устройстве</strong>, в локальной базе данных приложения. Эти данные никогда не передаются разработчику, на сервера приложения или каким-либо третьим лицам.</p>
 
 <p><strong>Экспорт/импорт CSV.</strong> Приложение позволяет экспортировать ваши транзакции в файл CSV или импортировать их из файла. Это действие выполняется только по вашей явной команде, и вы сами выбираете, куда сохранить или откуда взять файл (через стандартный системный диалог выбора файлов Android). Приложение не отправляет эти файлы куда-либо самостоятельно.</p>
+
+<p><strong>Курсы валют.</strong> Чтобы пересчитывать суммы между валютами, приложение периодически (и когда вы нажимаете «Обновить» в разделе курсов валют) загружает публичную таблицу курсов с сервиса open.er-api.com. Это обычный анонимный запрос (HTTPS GET) без каких-либо ваших данных: в нём не передаются транзакции, суммы, настройки или идентификаторы. Как и при любом обращении к сайту, сервис видит IP-адрес устройства; его обработка регулируется политикой конфиденциальности этого сервиса. Это единственный сетевой запрос, который выполняет приложение.</p>
+
+<p><strong>PIN-код и биометрия.</strong> Если вы включите защиту, PIN-код хранится на устройстве только в виде необратимого хэша с солью (PBKDF2); сам PIN нигде не сохраняется и никуда не передаётся. Биометрическая проверка выполняется системой Android — приложение не получает и не хранит ваши биометрические данные.</p>
 
 <h2>Какие данные мы НЕ собираем</h2>
 <ul>
@@ -56,8 +60,14 @@
 <h2>Разрешения приложения</h2>
 <p><strong>Запись аудио (RECORD_AUDIO).</strong> Используется исключительно во время активной сессии голосового ввода, чтобы передать аудио системному распознавателю речи. Без этого разрешения голосовой ввод недоступен, но все остальные функции приложения работают как обычно.</p>
 
+<p><strong>Интернет (INTERNET, ACCESS_NETWORK_STATE).</strong> Только для загрузки курсов валют, как описано выше.</p>
+
+<p><strong>Уведомления (POST_NOTIFICATIONS).</strong> Для напоминаний о вводе расходов и предупреждений о лимитах по категориям. Можно отключить в настройках системы.</p>
+
+<p><strong>Биометрия (USE_BIOMETRIC).</strong> Только для разблокировки приложения отпечатком пальца или лицом, если вы включили эту функцию.</p>
+
 <h2>Хранение и удаление данных</h2>
-<p>Все данные хранятся локально на вашем устройстве до тех пор, пока вы не удалите их вручную (кнопка «Очистить все данные» в настройках приложения) или не удалите само приложение. Удаление приложения полностью удаляет все связанные с ним данные с устройства.</p>
+<p>Все данные хранятся локально на вашем устройстве до тех пор, пока вы не удалите их вручную (кнопка «Очистить все данные» в настройках приложения) или не удалите само приложение. Удаление приложения полностью удаляет все связанные с ним данные с устройства. Данные приложения не попадают в облачную резервную копию Android (аккаунт Google). При прямом переносе данных со старого телефона на новый база данных переносится вместе с настройками и PIN-кодом, поэтому остаётся защищённой. Чтобы перенести данные иначе, используйте экспорт в приложении.</p>
 
 <h2>Дети</h2>
 <p>Приложение не предназначено для детей младше 13 лет и не собирает данные, направленные на эту аудиторию.</p>
@@ -71,17 +81,21 @@
 
 <section id="en">
 <h1>VoiceBudget Privacy Policy</h1>
-<p class="meta">Last updated: June 19, 2026</p>
+<p class="meta">Last updated: December 8, 2026</p>
 
 <p>This application is developed by Kikai Developer ("we", "the developer"). This policy explains what data the VoiceBudget app ("the app") processes and how it is used.</p>
 
 <h2>What data the app processes</h2>
 
-<p><strong>Voice input.</strong> When you use voice input to add a transaction, the app sends the audio to the default speech recognition service installed on your device (typically a Google service). The app itself does not record or store audio to disk — it is used only for a one-time speech-to-text conversion at the moment you speak. Processing of this audio by the third-party speech recognition service is governed by that provider's own privacy policy (e.g. Google's), not this one.</p>
+<p><strong>Voice input.</strong> When you use voice input to add a transaction, the app sends the audio to the default speech recognition service installed on your device (typically a Google service). The app itself does not record or store audio to disk — it is used only for a one-time speech-to-text conversion at the moment you speak. Processing of this audio by the third-party speech recognition service is governed by that provider's own privacy policy (e.g. Google's), not this one. You can turn on "Recognize speech on device only" in Settings — then, with an offline speech pack installed, audio never leaves the phone.</p>
 
-<p><strong>Financial data.</strong> All transactions you enter (amount, category, description, date) and app settings (currency, theme, language) are stored <strong>only locally on your device</strong>, in the app's local database. This data is never transmitted to the developer, to any app server, or to any third party — the app has no internet access and makes no network requests.</p>
+<p><strong>Financial data.</strong> All transactions you enter (amount, category, description, date) and app settings (currency, theme, language) are stored <strong>only locally on your device</strong>, in the app's local database. This data is never transmitted to the developer, to any app server, or to any third party.</p>
 
 <p><strong>CSV export/import.</strong> The app lets you export your transactions to a CSV file or import them from one. This only happens when you explicitly trigger it, and you choose where to save or read the file via the standard Android file picker. The app does not send these files anywhere on its own.</p>
+
+<p><strong>Exchange rates.</strong> To convert amounts between currencies, the app periodically (and when you tap "Refresh" in the exchange-rate section) downloads a public exchange-rate table from open.er-api.com. This is a plain anonymous request (HTTPS GET) that contains none of your data: no transactions, amounts, settings or identifiers are sent. As with any website request, the service sees your device's IP address; its handling is governed by that service's privacy policy. This is the only network request the app makes.</p>
+
+<p><strong>PIN and biometrics.</strong> If you enable app lock, your PIN is stored on the device only as an irreversible salted hash (PBKDF2); the PIN itself is never stored or transmitted. Biometric checks are performed by Android — the app never receives or stores your biometric data.</p>
 
 <h2>What we do NOT collect</h2>
 <ul>
@@ -94,8 +108,14 @@
 <h2>App permissions</h2>
 <p><strong>Record Audio (RECORD_AUDIO).</strong> Used only during an active voice-input session, to pass audio to the system's speech recognizer. Without this permission, voice input is unavailable, but all other app features work normally.</p>
 
+<p><strong>Internet (INTERNET, ACCESS_NETWORK_STATE).</strong> Only to download exchange rates, as described above.</p>
+
+<p><strong>Notifications (POST_NOTIFICATIONS).</strong> For expense-entry reminders and category budget-limit alerts. You can turn them off in system settings.</p>
+
+<p><strong>Biometrics (USE_BIOMETRIC).</strong> Only to unlock the app with fingerprint or face, if you enable it.</p>
+
 <h2>Data retention and deletion</h2>
-<p>All data is stored locally on your device until you delete it manually (the "Clear all data" button in app settings) or uninstall the app. Uninstalling the app removes all associated data from the device.</p>
+<p>All data is stored locally on your device until you delete it manually (the "Clear all data" button in app settings) or uninstall the app. Uninstalling the app removes all associated data from the device. App data is not included in Android cloud backup (your Google account). When you transfer data directly from an old phone to a new one, the database moves together with the settings and PIN, so it stays protected. To move data any other way, use the export feature in the app.</p>
 
 <h2>Children</h2>
 <p>The app is not directed at children under 13 and does not knowingly collect data from this audience.</p>

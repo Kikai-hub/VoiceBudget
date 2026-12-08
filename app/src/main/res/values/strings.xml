@@ -15,13 +15,30 @@
     <string name="income">Income</string>
     <string name="expenses">Expenses</string>
     <string name="balance">Balance</string>
+    <string name="cd_previous_month">Previous month</string>
+    <string name="cd_next_month">Next month</string>
 
     <string name="settings_currency">Currency</string>
     <string name="settings_language">Language</string>
+    <string name="settings_offline_recognition">Recognize speech on device only</string>
+    <string name="settings_offline_recognition_hint">Audio stays on your phone. Needs the offline speech pack for the selected language. When off, audio goes to the system recognition service (usually Google).</string>
+    <string name="error_offline_recognition_unavailable">No offline speech pack for this language. Download it in your phone\'s speech recognition settings or turn off \"Recognize speech on device only\".</string>
     <string name="settings_theme">Theme</string>
     <string name="settings_data">Data</string>
     <string name="settings_export_csv">Export database (CSV)</string>
+    <string name="dialog_export_period_title">Export period</string>
+    <string name="export_period_all_time">All time</string>
     <string name="settings_import_csv">Import database (CSV)</string>
+    <string name="settings_backup_export">Save full backup (JSON)</string>
+    <string name="settings_backup_restore">Restore from backup</string>
+    <string name="dialog_restore_backup_title">Restore from backup?</string>
+    <string name="dialog_restore_backup_message">All current data — wallets, transactions, goals, categories, limits and recurring payments — will be replaced with the data from the backup file. This can\'t be undone.</string>
+    <string name="action_restore">Restore</string>
+    <string name="msg_backup_saved">Backup saved: %1$d wallets, %2$d transactions.</string>
+    <string name="msg_backup_restored">Restored: %1$d wallets, %2$d transactions.</string>
+    <string name="msg_backup_failed">Backup failed: %1$s</string>
+    <string name="msg_backup_invalid">This file is not a valid VoiceBudget backup. Nothing was changed.</string>
+    <string name="msg_backup_too_large">The backup file is larger than 50 MB. Nothing was changed.</string>
     <string name="settings_clear_all_data">Clear all data</string>
     <string name="dialog_clear_all_data_title">Clear all data?</string>
     <string name="dialog_clear_all_data_message">This will permanently delete all transactions. This cannot be undone.</string>
@@ -58,6 +75,8 @@
     <string name="msg_export_failed">Export failed: %1$s</string>
     <string name="msg_import_success">Imported %1$d transactions.</string>
     <string name="msg_import_failed">Import failed: %1$s</string>
+    <string name="msg_import_report">Imported: %1$d. Duplicates skipped: %2$d. Invalid rows: %3$d.</string>
+    <string name="msg_import_too_large">Import failed: the file is larger than 10 MB.</string>
     <string name="msg_exchange_rate_refresh_failed">Couldn\'t refresh exchange rates. Check your connection.</string>
 
     <string name="transactions_empty_filtered">No transactions match these filters.</string>
@@ -82,9 +101,14 @@
     <string name="field_description">Description</string>
     <string name="type_expense">Expense</string>
 
-    <string name="stats_expense_breakdown">Expense breakdown (this month)</string>
+    <string name="stats_expense_breakdown">Expense breakdown</string>
     <string name="stats_no_expenses">No expenses recorded this month.</string>
     <string name="stats_income_vs_expenses">Income vs expenses (last 6 months)</string>
+    <string name="stats_year_title">%1$d at a glance</string>
+    <string name="stats_year_saved">Saved</string>
+    <string name="stats_year_change">%1$s vs %2$d</string>
+    <string name="stats_year_top_category">Top spending: %1$s</string>
+    <string name="stats_year_empty">No income or expenses in %1$d yet.</string>
 
     <string name="goals_title">Financial Goals</string>
     <string name="goals_add_goal">Add goal</string>
@@ -268,8 +292,18 @@
     <string name="security_enter_pin_title">Enter PIN</string>
     <string name="security_pin_mismatch">PINs don\'t match. Try again.</string>
     <string name="security_wrong_pin">Wrong PIN</string>
+    <string name="security_pin_locked_out">Too many attempts. Try again in %1$s</string>
     <string name="security_use_biometric_button">Use biometrics</string>
     <string name="security_change_pin_button">Change PIN</string>
+    <string name="security_biometric_unavailable">Biometric unlock needs a fingerprint or face sensor of the strong class; it isn\'t available on this device.</string>
+    <string name="security_biometric_not_enrolled">Add a fingerprint or face in your phone\'s settings first, then turn biometric unlock on here.</string>
+    <string name="security_biometric_invalidated">Biometrics on this device have changed. Unlock with your PIN and turn biometric unlock on again in Settings.</string>
+    <string name="security_use_pin_button">Use PIN</string>
+    <string name="security_autolock_title">Auto-lock</string>
+    <string name="security_autolock_immediately">Immediately</string>
+    <string name="security_autolock_30s">After 30 seconds</string>
+    <string name="security_autolock_1m">After 1 minute</string>
+    <string name="security_autolock_5m">After 5 minutes</string>
 
     <string name="notification_budget_limit_channel_name">Budget limit alerts</string>
     <string name="notification_budget_limit_channel_description">Warns when spending approaches or exceeds a category budget limit</string>

@@ -14,13 +14,30 @@
     <string name="income">Einnahmen</string>
     <string name="expenses">Ausgaben</string>
     <string name="balance">Kontostand</string>
+    <string name="cd_previous_month">Vorheriger Monat</string>
+    <string name="cd_next_month">Nächster Monat</string>
 
     <string name="settings_currency">Währung</string>
     <string name="settings_language">Sprache</string>
+    <string name="settings_offline_recognition">Sprache nur auf dem Gerät erkennen</string>
+    <string name="settings_offline_recognition_hint">Die Audiodaten bleiben auf dem Telefon. Erfordert das Offline-Sprachpaket für die gewählte Sprache. Wenn aus, gehen die Audiodaten an den Spracherkennungsdienst des Systems (meist Google).</string>
+    <string name="error_offline_recognition_unavailable">Kein Offline-Sprachpaket für diese Sprache. Lade es in den Spracherkennungseinstellungen herunter oder deaktiviere „Sprache nur auf dem Gerät erkennen“.</string>
     <string name="settings_theme">Design</string>
     <string name="settings_data">Daten</string>
     <string name="settings_export_csv">Datenbank exportieren (CSV)</string>
+    <string name="dialog_export_period_title">Exportzeitraum</string>
+    <string name="export_period_all_time">Gesamter Zeitraum</string>
     <string name="settings_import_csv">Datenbank importieren (CSV)</string>
+    <string name="settings_backup_export">Vollständige Sicherung speichern (JSON)</string>
+    <string name="settings_backup_restore">Aus Sicherung wiederherstellen</string>
+    <string name="dialog_restore_backup_title">Aus Sicherung wiederherstellen?</string>
+    <string name="dialog_restore_backup_message">Alle aktuellen Daten — Geldbörsen, Transaktionen, Ziele, Kategorien, Limits und wiederkehrende Zahlungen — werden durch die Daten aus der Sicherung ersetzt. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="action_restore">Wiederherstellen</string>
+    <string name="msg_backup_saved">Sicherung gespeichert: %1$d Geldbörsen, %2$d Transaktionen.</string>
+    <string name="msg_backup_restored">Wiederhergestellt: %1$d Geldbörsen, %2$d Transaktionen.</string>
+    <string name="msg_backup_failed">Sicherung fehlgeschlagen: %1$s</string>
+    <string name="msg_backup_invalid">Diese Datei ist keine gültige VoiceBudget-Sicherung. Es wurde nichts geändert.</string>
+    <string name="msg_backup_too_large">Die Sicherungsdatei ist größer als 50 MB. Es wurde nichts geändert.</string>
     <string name="settings_clear_all_data">Alle Daten löschen</string>
     <string name="dialog_clear_all_data_title">Alle Daten löschen?</string>
     <string name="dialog_clear_all_data_message">Dadurch werden alle Transaktionen dauerhaft gelöscht. Dies kann nicht rückgängig gemacht werden.</string>
@@ -57,6 +74,8 @@
     <string name="msg_export_failed">Export fehlgeschlagen: %1$s</string>
     <string name="msg_import_success">%1$d Transaktionen importiert.</string>
     <string name="msg_import_failed">Import fehlgeschlagen: %1$s</string>
+    <string name="msg_import_report">Importiert: %1$d. Übersprungene Duplikate: %2$d. Ungültige Zeilen: %3$d.</string>
+    <string name="msg_import_too_large">Import fehlgeschlagen: Die Datei ist größer als 10 MB.</string>
 
     <string name="transactions_empty_filtered">Keine Transaktionen entsprechen diesen Filtern.</string>
     <string name="dialog_delete_transaction_title">Transaktion löschen?</string>
@@ -80,9 +99,14 @@
     <string name="field_description">Beschreibung</string>
     <string name="type_expense">Ausgabe</string>
 
-    <string name="stats_expense_breakdown">Ausgabenaufschlüsselung (dieser Monat)</string>
+    <string name="stats_expense_breakdown">Ausgabenaufschlüsselung</string>
     <string name="stats_no_expenses">Diesen Monat wurden keine Ausgaben erfasst.</string>
     <string name="stats_income_vs_expenses">Einnahmen vs. Ausgaben (letzte 6 Monate)</string>
+    <string name="stats_year_title">%1$d im Überblick</string>
+    <string name="stats_year_saved">Gespart</string>
+    <string name="stats_year_change">%1$s ggü. %2$d</string>
+    <string name="stats_year_top_category">Höchste Ausgaben: %1$s</string>
+    <string name="stats_year_empty">Für %1$d noch keine Einnahmen oder Ausgaben.</string>
 
     <string name="goals_title">Finanzielle Ziele</string>
     <string name="goals_add_goal">Ziel hinzufügen</string>
@@ -266,8 +290,18 @@
     <string name="security_enter_pin_title">PIN eingeben</string>
     <string name="security_pin_mismatch">Die PINs stimmen nicht überein. Versuche es erneut.</string>
     <string name="security_wrong_pin">Falscher PIN</string>
+    <string name="security_pin_locked_out">Zu viele Versuche. Erneut versuchen in %1$s</string>
     <string name="security_use_biometric_button">Biometrie verwenden</string>
     <string name="security_change_pin_button">PIN ändern</string>
+    <string name="security_biometric_unavailable">Die biometrische Entsperrung erfordert einen sicheren Fingerabdruck- oder Gesichtssensor; auf diesem Gerät ist keiner verfügbar.</string>
+    <string name="security_biometric_not_enrolled">Füge zuerst in den Telefoneinstellungen einen Fingerabdruck oder ein Gesicht hinzu und aktiviere dann hier die biometrische Entsperrung.</string>
+    <string name="security_biometric_invalidated">Die Biometrie auf diesem Gerät hat sich geändert. Entsperre mit deiner PIN und aktiviere die biometrische Entsperrung in den Einstellungen erneut.</string>
+    <string name="security_use_pin_button">PIN verwenden</string>
+    <string name="security_autolock_title">Automatische Sperre</string>
+    <string name="security_autolock_immediately">Sofort</string>
+    <string name="security_autolock_30s">Nach 30 Sekunden</string>
+    <string name="security_autolock_1m">Nach 1 Minute</string>
+    <string name="security_autolock_5m">Nach 5 Minuten</string>
 
     <string name="notification_budget_limit_channel_name">Budgetlimit-Benachrichtigungen</string>
     <string name="notification_budget_limit_channel_description">Warnt, wenn die Ausgaben sich einem Kategorie-Budgetlimit nähern oder es überschreiten</string>

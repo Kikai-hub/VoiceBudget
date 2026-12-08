@@ -71,4 +71,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindSecurityRepository(impl: SecurityRepositoryImpl): SecurityRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindBackupRepository(impl: com.voicebudget.data.backup.BackupRepositoryImpl): com.voicebudget.domain.repository.BackupRepository
 }

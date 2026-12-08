@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android 11 and below (Android 12+ uses data_extraction_rules.xml).
+    Only device-to-device transfer may carry data, and then the database together with
+    settings/PIN; nothing goes to cloud backup. See data_extraction_rules.xml for the reasoning.
+-->
 <full-backup-content>
-    <include domain="database" path="voicebudget.db" />
+    <include domain="database" path="." requireFlags="deviceToDeviceTransfer" />
+    <include domain="file" path="datastore/" requireFlags="deviceToDeviceTransfer" />
 </full-backup-content>

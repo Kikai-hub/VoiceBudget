@@ -20,6 +20,7 @@ import com.voicebudget.fakes.FakeAdvisorSettingsRepository
 import com.voicebudget.fakes.FakeSettingsRepository
 import com.voicebudget.fakes.FakeTransactionRepository
 import com.voicebudget.util.MainDispatcherRule
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -45,7 +46,7 @@ class AdvisorViewModelTest {
         val settingsRepo = FakeSettingsRepository()
 
         val analyzer = FinancialAnalyzer(emptySet())
-        val advisor = FinancialAdvisor(transactionRepo, advisorRepo, settingsRepo, analyzer)
+        val advisor = FinancialAdvisor(transactionRepo, advisorRepo, settingsRepo, analyzer, computeDispatcher = Dispatchers.Main)
 
         return AdvisorViewModel(
             getFinancialAdviceUseCase = GetFinancialAdviceUseCase(advisor),

@@ -1,6 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android 12+.
+    Cloud backup: nothing. Financial data must not end up in a Google account backup, and the PIN
+    lives next to it - restoring one without the other would open the data without the PIN.
+    Device-to-device transfer (setting up a new phone from the old one): database together with
+    settings/PIN, so the moved data stays protected. Users move data elsewhere via export.
+-->
 <data-extraction-rules>
     <cloud-backup>
-        <include domain="database" path="voicebudget.db" />
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
     </cloud-backup>
+    <device-transfer>
+        <include domain="database" path="." />
+        <include domain="file" path="datastore/" />
+    </device-transfer>
 </data-extraction-rules>

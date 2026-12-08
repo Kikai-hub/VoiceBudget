@@ -27,6 +27,7 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Snackbar
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -61,11 +62,21 @@ fun SettingsScreen(
     val uiState by viewModel.uiState.collectAsState()
     val message by viewModel.message.collectAsState()
 
+    val exportYears by viewModel.exportYears.collectAsState()
+    // Period picked in the dialog below; null = all time.
+    var pendingExportYear by remember { mutableStateOf<Int?>(null) }
+    var showExportPeriod by remember { mutableStateOf(false) }
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
-        uri?.let(viewModel::exportToCsv)
+        uri?.let { viewModel.exportToCsv(it, pendingExportYear) }
     }
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let(viewModel::importFromCsv)
+    }
+    val backupExportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        uri?.let(viewModel::exportBackup)
+    }
+    val backupRestoreLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let(viewModel::restoreBackup)
     }
 
     SettingsContent(
@@ -74,13 +85,53 @@ fun SettingsScreen(
         onSetCurrency = viewModel::setCurrency,
         onSetRecognitionLanguage = viewModel::setRecognitionLanguage,
         onSetThemeMode = viewModel::setThemeMode,
-        onExportClick = { exportLauncher.launch("transactions.csv") },
+        onSetPreferOfflineRecognition = viewModel::setPreferOfflineRecognition,
+        onExportClick = {
+            if (exportYears.size > 1) {
+                showExportPeriod = true
+            } else {
+                pendingExportYear = null
+                exportLauncher.launch("transactions.csv")
+            }
+        },
         onImportClick = { importLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain")) },
         onClearAllData = viewModel::clearAllData,
+        onBackupExportClick = { backupExportLauncher.launch("voicebudget-backup-${java.time.LocalDate.now()}.json") },
+        onBackupRestoreClick = { backupRestoreLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) },
         onRefreshExchangeRates = viewModel::refreshExchangeRates,
         onConsumeMessage = viewModel::consumeMessage,
         modifier = modifier,
     )
+
+    if (showExportPeriod) {
+        AlertDialog(
+            onDismissRequest = { showExportPeriod = false },
+            title = { Text(stringResource(R.string.dialog_export_period_title)) },
+            text = {
+                Column {
+                    (listOf<Int?>(null) + exportYears).forEach { year ->
+                        TextButton(
+                            onClick = {
+                                showExportPeriod = false
+                                pendingExportYear = year
+                                exportLauncher.launch(if (year == null) "transactions.csv" else "transactions-$year.csv")
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(
+                                if (year == null) stringResource(R.string.export_period_all_time) else year.toString(),
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { showExportPeriod = false }) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
+    }
 }
 
 @Composable
@@ -90,14 +141,18 @@ private fun SettingsContent(
     onSetCurrency: (Currency) -> Unit,
     onSetRecognitionLanguage: (String) -> Unit,
     onSetThemeMode: (ThemeMode) -> Unit,
+    onSetPreferOfflineRecognition: (Boolean) -> Unit,
     onExportClick: () -> Unit,
     onImportClick: () -> Unit,
     onClearAllData: () -> Unit,
+    onBackupExportClick: () -> Unit,
+    onBackupRestoreClick: () -> Unit,
     onRefreshExchangeRates: () -> Unit,
     onConsumeMessage: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var showClearConfirm by remember { mutableStateOf(false) }
+    var showRestoreConfirm by remember { mutableStateOf(false) }
     var showCategoryManagement by remember { mutableStateOf(false) }
     var showWalletManagement by remember { mutableStateOf(false) }
     var showBudgetLimits by remember { mutableStateOf(false) }
@@ -124,6 +179,30 @@ private fun SettingsContent(
                 value = languageOptions.firstOrNull { it.first == uiState.settings.recognitionLanguageTag }?.second,
                 onClick = { showLanguagePicker = true },
             )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                    Text(
+                        stringResource(R.string.settings_offline_recognition),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        stringResource(R.string.settings_offline_recognition_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = uiState.settings.preferOfflineRecognition,
+                    onCheckedChange = onSetPreferOfflineRecognition,
+                )
+            }
+            HorizontalDivider()
             SettingsRowButton(
                 label = stringResource(R.string.settings_currency),
                 value = currencyLabel(uiState.settings.currency),
@@ -177,6 +256,10 @@ private fun SettingsContent(
             Button(onClick = onExportClick, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_export_csv)) }
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedButton(onClick = onImportClick, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_import_csv)) }
+            Spacer(modifier = Modifier.height(8.dp))
+            OutlinedButton(onClick = onBackupExportClick, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_backup_export)) }
+            Spacer(modifier = Modifier.height(8.dp))
+            OutlinedButton(onClick = { showRestoreConfirm = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_backup_restore)) }
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedButton(
                 onClick = { showClearConfirm = true },
@@ -271,6 +354,23 @@ private fun SettingsContent(
             onConsumeMessage()
         }
         Snackbar(modifier = Modifier.padding(16.dp)) { Text(text) }
+    }
+
+    if (showRestoreConfirm) {
+        AlertDialog(
+            onDismissRequest = { showRestoreConfirm = false },
+            title = { Text(stringResource(R.string.dialog_restore_backup_title)) },
+            text = { Text(stringResource(R.string.dialog_restore_backup_message)) },
+            confirmButton = {
+                Button(onClick = {
+                    showRestoreConfirm = false
+                    onBackupRestoreClick()
+                }) { Text(stringResource(R.string.action_restore)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRestoreConfirm = false }) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
     }
 
     if (showClearConfirm) {
@@ -372,9 +472,12 @@ private fun SettingsScreenPreview() {
             onSetCurrency = {},
             onSetRecognitionLanguage = {},
             onSetThemeMode = {},
+            onSetPreferOfflineRecognition = {},
             onExportClick = {},
             onImportClick = {},
             onClearAllData = {},
+            onBackupExportClick = {},
+            onBackupRestoreClick = {},
             onRefreshExchangeRates = {},
             onConsumeMessage = {},
         )

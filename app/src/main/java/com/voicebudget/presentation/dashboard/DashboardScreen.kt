@@ -47,6 +47,7 @@ import com.voicebudget.domain.model.TransactionType
 import com.voicebudget.presentation.components.EmptyState
 import com.voicebudget.presentation.components.GoalContributionDialog
 import com.voicebudget.presentation.components.LoadingState
+import com.voicebudget.presentation.components.MonthNavigator
 import com.voicebudget.presentation.components.TransactionItem
 import com.voicebudget.presentation.theme.EmeraldHeroGradient
 import com.voicebudget.presentation.theme.HeroCardShape
@@ -67,6 +68,9 @@ fun DashboardScreen(
         uiState = uiState,
         onNavigateToAdvisor = onNavigateToAdvisor,
         onSetAsideClick = { showContributionDialog = true },
+        onPreviousMonth = viewModel::selectPreviousMonth,
+        onNextMonth = viewModel::selectNextMonth,
+        onCurrentMonth = viewModel::selectCurrentMonth,
         modifier = modifier,
     )
 
@@ -87,6 +91,9 @@ private fun DashboardContent(
     uiState: DashboardUiState,
     onNavigateToAdvisor: () -> Unit = {},
     onSetAsideClick: () -> Unit = {},
+    onPreviousMonth: () -> Unit = {},
+    onNextMonth: () -> Unit = {},
+    onCurrentMonth: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     if (uiState.isLoading) {
@@ -97,9 +104,14 @@ private fun DashboardContent(
     LazyColumn(modifier = modifier.fillMaxSize()) {
         item {
             SummaryCard(
+                selectedMonth = uiState.selectedMonth,
+                canGoToNextMonth = uiState.canGoToNextMonth,
+                onPreviousMonth = onPreviousMonth,
+                onNextMonth = onNextMonth,
+                onCurrentMonth = onCurrentMonth,
                 income = uiState.summary.totalIncome,
                 expense = uiState.summary.totalExpense,
-                balance = uiState.summary.balance,
+                balance = uiState.runningBalance,
                 currencySymbol = uiState.currencySymbol,
                 combinedBalance = uiState.combinedBalance?.takeIf { uiState.walletCount > 1 },
                 modifier = Modifier
@@ -269,6 +281,11 @@ private fun DashboardAdviceCard(
 
 @Composable
 private fun SummaryCard(
+    selectedMonth: java.time.YearMonth,
+    canGoToNextMonth: Boolean,
+    onPreviousMonth: () -> Unit,
+    onNextMonth: () -> Unit,
+    onCurrentMonth: () -> Unit,
     income: Double,
     expense: Double,
     balance: Double,
@@ -283,10 +300,19 @@ private fun SummaryCard(
             .padding(20.dp),
     ) {
         Column {
+            MonthNavigator(
+                month = selectedMonth,
+                canGoNext = canGoToNextMonth,
+                onPrevious = onPreviousMonth,
+                onNext = onNextMonth,
+                onCurrent = onCurrentMonth,
+                contentColor = Color.White,
+            )
             Text(
-                text = stringResource(R.string.this_month),
-                style = MaterialTheme.typography.titleMedium,
+                text = stringResource(R.string.balance),
+                style = MaterialTheme.typography.labelMedium,
                 color = Color.White.copy(alpha = 0.85f),
+                modifier = Modifier.padding(top = 4.dp),
             )
             Text(
                 text = formatAmount(balance, currencySymbol),

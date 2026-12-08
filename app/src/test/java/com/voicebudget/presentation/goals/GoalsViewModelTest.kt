@@ -17,6 +17,7 @@ import com.voicebudget.fakes.FakeTransactionRepository
 import com.voicebudget.fakes.FakeTransactionRunner
 import com.voicebudget.fakes.fakeAndroidContext
 import com.voicebudget.util.MainDispatcherRule
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -41,7 +42,7 @@ class GoalsViewModelTest {
             MonthlyExpenseCalculator(),
             CategoryAnalyzer(),
         )
-        val advisor = GoalAdvisor(goalRepo, transactionRepo, settingsRepo, strategyBuilder)
+        val advisor = GoalAdvisor(goalRepo, transactionRepo, settingsRepo, strategyBuilder, computeDispatcher = Dispatchers.Main)
         return GoalsViewModel(
             context = fakeAndroidContext(),
             getGoalsWithStrategyUseCase = GetGoalsWithStrategyUseCase(advisor),

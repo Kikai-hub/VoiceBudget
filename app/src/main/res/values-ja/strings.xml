@@ -14,13 +14,30 @@
     <string name="income">収入</string>
     <string name="expenses">支出</string>
     <string name="balance">残高</string>
+    <string name="cd_previous_month">前の月</string>
+    <string name="cd_next_month">次の月</string>
 
     <string name="settings_currency">通貨</string>
     <string name="settings_language">言語</string>
+    <string name="settings_offline_recognition">音声認識をデバイス上のみで行う</string>
+    <string name="settings_offline_recognition_hint">音声はスマートフォンの外に送信されません。選択した言語のオフライン音声パックが必要です。オフの場合、音声はシステムの音声認識サービス（通常は Google）に送られます。</string>
+    <string name="error_offline_recognition_unavailable">この言語のオフライン音声パックがありません。音声認識の設定でダウンロードするか、「音声認識をデバイス上のみで行う」をオフにしてください。</string>
     <string name="settings_theme">テーマ</string>
     <string name="settings_data">データ</string>
     <string name="settings_export_csv">データベースをエクスポート（CSV）</string>
+    <string name="dialog_export_period_title">エクスポート期間</string>
+    <string name="export_period_all_time">全期間</string>
     <string name="settings_import_csv">データベースをインポート（CSV）</string>
+    <string name="settings_backup_export">完全バックアップを保存（JSON）</string>
+    <string name="settings_backup_restore">バックアップから復元</string>
+    <string name="dialog_restore_backup_title">バックアップから復元しますか？</string>
+    <string name="dialog_restore_backup_message">現在のすべてのデータ（ウォレット、取引、目標、カテゴリ、上限、定期支払い）がバックアップファイルのデータに置き換えられます。この操作は元に戻せません。</string>
+    <string name="action_restore">復元</string>
+    <string name="msg_backup_saved">バックアップを保存しました：ウォレット %1$d 件、取引 %2$d 件。</string>
+    <string name="msg_backup_restored">復元しました：ウォレット %1$d 件、取引 %2$d 件。</string>
+    <string name="msg_backup_failed">バックアップに失敗しました：%1$s</string>
+    <string name="msg_backup_invalid">このファイルは有効な VoiceBudget のバックアップではありません。何も変更されていません。</string>
+    <string name="msg_backup_too_large">バックアップファイルが 50 MB を超えています。何も変更されていません。</string>
     <string name="settings_clear_all_data">すべてのデータを削除</string>
     <string name="dialog_clear_all_data_title">すべてのデータを削除しますか？</string>
     <string name="dialog_clear_all_data_message">すべての取引が完全に削除されます。この操作は取り消せません。</string>
@@ -57,6 +74,8 @@
     <string name="msg_export_failed">エクスポートに失敗しました: %1$s</string>
     <string name="msg_import_success">%1$d件の取引をインポートしました。</string>
     <string name="msg_import_failed">インポートに失敗しました: %1$s</string>
+    <string name="msg_import_report">インポート: %1$d 件。重複をスキップ: %2$d 件。無効な行: %3$d 件。</string>
+    <string name="msg_import_too_large">インポートに失敗しました：ファイルが 10 MB を超えています。</string>
 
     <string name="transactions_empty_filtered">この条件に一致する取引はありません。</string>
     <string name="dialog_delete_transaction_title">取引を削除しますか？</string>
@@ -80,9 +99,14 @@
     <string name="field_description">説明</string>
     <string name="type_expense">支出</string>
 
-    <string name="stats_expense_breakdown">支出の内訳（今月）</string>
+    <string name="stats_expense_breakdown">支出の内訳</string>
     <string name="stats_no_expenses">今月の支出はまだありません。</string>
     <string name="stats_income_vs_expenses">収入と支出の推移（過去6か月）</string>
+    <string name="stats_year_title">%1$d年のまとめ</string>
+    <string name="stats_year_saved">貯蓄</string>
+    <string name="stats_year_change">%2$d年比 %1$s</string>
+    <string name="stats_year_top_category">最も多い支出：%1$s</string>
+    <string name="stats_year_empty">%1$d年の収入・支出はまだありません。</string>
 
     <string name="goals_title">貯蓄目標</string>
     <string name="goals_add_goal">目標を追加</string>
@@ -266,8 +290,18 @@
     <string name="security_enter_pin_title">PINを入力</string>
     <string name="security_pin_mismatch">PINが一致しません。もう一度お試しください。</string>
     <string name="security_wrong_pin">PINが正しくありません</string>
+    <string name="security_pin_locked_out">試行回数が多すぎます。%1$s 後に再試行してください</string>
     <string name="security_use_biometric_button">生体認証を使用</string>
     <string name="security_change_pin_button">PINを変更</string>
+    <string name="security_biometric_unavailable">生体認証によるロック解除には高セキュリティの指紋または顔センサーが必要ですが、このデバイスでは利用できません。</string>
+    <string name="security_biometric_not_enrolled">先にスマートフォンの設定で指紋または顔を登録してから、ここで生体認証をオンにしてください。</string>
+    <string name="security_biometric_invalidated">このデバイスの生体認証情報が変更されました。PINでロックを解除し、設定で生体認証を再度オンにしてください。</string>
+    <string name="security_use_pin_button">PINを使用</string>
+    <string name="security_autolock_title">自動ロック</string>
+    <string name="security_autolock_immediately">すぐに</string>
+    <string name="security_autolock_30s">30秒後</string>
+    <string name="security_autolock_1m">1分後</string>
+    <string name="security_autolock_5m">5分後</string>
 
     <string name="notification_budget_limit_channel_name">予算上限の通知</string>
     <string name="notification_budget_limit_channel_description">支出がカテゴリーの予算上限に近づいたり超えたりしたときに通知します</string>
