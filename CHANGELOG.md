@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.1.0 (versionCode 18) — December 2026
+
+### Design
+- Accessible colors: income, expense, warning and hero-card text meet WCAG AA (4.5:1) in both themes; the hero card and widget use a darker emerald so white text reads clearly.
+- Inter typeface with a clearer type scale; tabular figures for all money amounts.
+- Bottom navigation shows text labels.
+- Statistics: expense breakdown as bars with percentages (top 5 + "everything else") instead of a pie; one distinct color per category; month names on the trend chart axis plus a legend.
+- Balance, income and expense animate to the new values when switching months (static when system animations are off).
+- Dark theme: calmer containers and a clearer text hierarchy.
+- Skeleton loading state and a proper error card; the mic pulse respects "Remove animations".
+
+### Features
+- Swipe a transaction to delete it, with Undo.
+- "Back to the current month" button in the month header.
+
+### Fixes
+- The transaction editor no longer offers a third type labeled "Income" that actually created a transfer without a target wallet.
+- The dashboard list is no longer covered by the floating buttons.
+- Edge-to-edge without the window APIs deprecated in Android 15 (`setStatusBarColor`, `setNavigationBarColor`, `LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES`) flagged by Google Play.
+
 ## 2.0.0 (versionCode 17) — December 2026
 
 ### Security
