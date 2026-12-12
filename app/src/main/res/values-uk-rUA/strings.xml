@@ -314,4 +314,8 @@
     <string name="widget_description">Баланс + швидке голосове додавання</string>
     <string name="widget_balance_masked">••••••</string>
     <string name="widget_add_transaction">Додати транзакцію</string>
+    <string name="cd_current_month">Перейти до поточного місяця</string>
+    <string name="transaction_deleted">Транзакцію видалено</string>
+    <string name="action_undo">Скасувати</string>
+    <string name="stats_other_categories">Решта</string>
 </resources>

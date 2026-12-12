@@ -314,4 +314,8 @@
     <string name="widget_description">ব্যালেন্স + দ্রুত ভয়েস এন্ট্রি</string>
     <string name="widget_balance_masked">••••••</string>
     <string name="widget_add_transaction">লেনদেন যোগ করুন</string>
+    <string name="cd_current_month">বর্তমান মাসে যান</string>
+    <string name="transaction_deleted">লেনদেন মুছে ফেলা হয়েছে</string>
+    <string name="action_undo">পূর্বাবস্থায় ফেরান</string>
+    <string name="stats_other_categories">বাকি সব</string>
 </resources>

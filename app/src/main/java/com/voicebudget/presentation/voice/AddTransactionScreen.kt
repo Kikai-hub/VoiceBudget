@@ -47,7 +47,9 @@ import com.voicebudget.R
 import com.voicebudget.domain.model.Category
 import com.voicebudget.domain.model.CustomCategory
 import com.voicebudget.domain.model.TransactionType
+import com.voicebudget.presentation.components.ErrorCard
 import com.voicebudget.presentation.components.TransactionEditorDialog
+import com.voicebudget.presentation.components.rememberReducedMotion
 import com.voicebudget.presentation.theme.Emerald500
 import com.voicebudget.presentation.theme.Emerald700
 import com.voicebudget.presentation.theme.EmeraldHeroGradient
@@ -173,25 +175,33 @@ private fun IdleContent(onMicClick: () -> Unit) {
 
 @Composable
 private fun ListeningContent() {
-    val transition = rememberInfiniteTransition(label = "mic-pulse")
-    val scale by transition.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.1f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = 600), RepeatMode.Reverse),
-        label = "scale",
-    )
-    val rippleScale by transition.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.6f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = 1200), RepeatMode.Restart),
-        label = "ripple-scale",
-    )
-    val rippleAlpha by transition.animateFloat(
-        initialValue = 0.3f,
-        targetValue = 0f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = 1200), RepeatMode.Restart),
-        label = "ripple-alpha",
-    )
+    // With system animations off, show a still "listening" halo instead of the looping pulse;
+    // the "Listening…" label below still tells the state.
+    val reducedMotion = rememberReducedMotion()
+    var scale = 1f
+    var rippleScale = 1.25f
+    var rippleAlpha = 0.2f
+    if (!reducedMotion) {
+        val transition = rememberInfiniteTransition(label = "mic-pulse")
+        scale = transition.animateFloat(
+            initialValue = 1f,
+            targetValue = 1.1f,
+            animationSpec = infiniteRepeatable(tween(durationMillis = 600), RepeatMode.Reverse),
+            label = "scale",
+        ).value
+        rippleScale = transition.animateFloat(
+            initialValue = 1f,
+            targetValue = 1.6f,
+            animationSpec = infiniteRepeatable(tween(durationMillis = 1200), RepeatMode.Restart),
+            label = "ripple-scale",
+        ).value
+        rippleAlpha = transition.animateFloat(
+            initialValue = 0.3f,
+            targetValue = 0f,
+            animationSpec = infiniteRepeatable(tween(durationMillis = 1200), RepeatMode.Restart),
+            label = "ripple-alpha",
+        ).value
+    }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(modifier = Modifier.size(140.dp), contentAlignment = Alignment.Center) {
             Box(
@@ -245,10 +255,9 @@ private fun SavingContent() {
 
 @Composable
 private fun ErrorContent(message: String, onRetry: () -> Unit, onCancel: () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(message)
-        Box(modifier = Modifier.padding(top = 16.dp)) {
-            Button(onClick = onRetry) { Text(stringResource(R.string.action_try_again)) }
+    ErrorCard(message = message, modifier = Modifier.padding(24.dp)) {
+        Button(onClick = onRetry, modifier = Modifier.padding(top = 16.dp)) {
+            Text(stringResource(R.string.action_try_again))
         }
         TextButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) }
     }

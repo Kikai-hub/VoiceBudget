@@ -313,4 +313,8 @@
     <string name="widget_description">Баланс + быстрое голосовое добавление</string>
     <string name="widget_balance_masked">••••••</string>
     <string name="widget_add_transaction">Добавить транзакцию</string>
+    <string name="cd_current_month">Перейти к текущему месяцу</string>
+    <string name="transaction_deleted">Транзакция удалена</string>
+    <string name="action_undo">Отменить</string>
+    <string name="stats_other_categories">Остальное</string>
 </resources>

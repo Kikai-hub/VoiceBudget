@@ -315,4 +315,8 @@
     <string name="widget_description">Số dư + thêm nhanh bằng giọng nói</string>
     <string name="widget_balance_masked">••••••</string>
     <string name="widget_add_transaction">Thêm giao dịch</string>
+    <string name="cd_current_month">Về tháng hiện tại</string>
+    <string name="transaction_deleted">Đã xóa giao dịch</string>
+    <string name="action_undo">Hoàn tác</string>
+    <string name="stats_other_categories">Còn lại</string>
 </resources>

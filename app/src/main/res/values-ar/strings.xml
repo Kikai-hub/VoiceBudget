@@ -314,4 +314,8 @@
     <string name="widget_description">الرصيد + إضافة صوتية سريعة</string>
     <string name="widget_balance_masked">••••••</string>
     <string name="widget_add_transaction">إضافة معاملة</string>
+    <string name="cd_current_month">الانتقال إلى الشهر الحالي</string>
+    <string name="transaction_deleted">تم حذف المعاملة</string>
+    <string name="action_undo">تراجع</string>
+    <string name="stats_other_categories">كل ما تبقى</string>
 </resources>

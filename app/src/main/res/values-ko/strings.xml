@@ -314,4 +314,8 @@
     <string name="widget_description">잔액 + 빠른 음성 추가</string>
     <string name="widget_balance_masked">••••••</string>
     <string name="widget_add_transaction">거래 추가</string>
+    <string name="cd_current_month">이번 달로 이동</string>
+    <string name="transaction_deleted">거래가 삭제되었습니다</string>
+    <string name="action_undo">실행 취소</string>
+    <string name="stats_other_categories">기타</string>
 </resources>

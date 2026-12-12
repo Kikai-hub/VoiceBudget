@@ -314,4 +314,8 @@
     <string name="widget_description">Saldo + registro rápido por voz</string>
     <string name="widget_balance_masked">••••••</string>
     <string name="widget_add_transaction">Añadir transacción</string>
+    <string name="cd_current_month">Ir al mes actual</string>
+    <string name="transaction_deleted">Transacción eliminada</string>
+    <string name="action_undo">Deshacer</string>
+    <string name="stats_other_categories">Todo lo demás</string>
 </resources>

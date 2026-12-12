@@ -12,21 +12,35 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import androidx.compose.foundation.background
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxDefaults
+import androidx.compose.material3.SwipeToDismissBoxState
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -39,7 +53,6 @@ import com.voicebudget.domain.model.TransactionType
 import com.voicebudget.presentation.components.EmptyState
 import com.voicebudget.presentation.components.TransactionEditorDialog
 import com.voicebudget.presentation.components.TransactionItem
-import com.voicebudget.presentation.components.transactionDisplayDescription
 import com.voicebudget.presentation.components.categoryLabel
 import com.voicebudget.presentation.theme.VoiceBudgetTheme
 
@@ -57,6 +70,8 @@ fun TransactionsScreen(
         onSaveEdit = viewModel::saveEdit,
         onCancelEditing = viewModel::cancelEditing,
         onDelete = viewModel::delete,
+        onUndoDelete = viewModel::undoDelete,
+        onCommitDelete = viewModel::commitPendingDeletion,
         modifier = modifier,
     )
 }
@@ -70,35 +85,64 @@ private fun TransactionsContent(
     onSaveEdit: (Transaction) -> Unit,
     onCancelEditing: () -> Unit,
     onDelete: (Transaction) -> Unit,
+    onUndoDelete: () -> Unit = {},
+    onCommitDelete: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    var pendingDelete by remember { mutableStateOf<Transaction?>(null) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val deletedMessage = stringResource(R.string.transaction_deleted)
+    val undoLabel = stringResource(R.string.action_undo)
+    val currentOnUndo by rememberUpdatedState(onUndoDelete)
+    val currentOnCommit by rememberUpdatedState(onCommitDelete)
 
-    Column(modifier = modifier.fillMaxSize()) {
-        FilterRow(
-            filters = uiState.filters,
-            onCategorySelected = onCategorySelected,
-            onDateRangeSelected = onDateRangeSelected,
+    // Undo instead of a confirm dialog: delete is one gesture, and a mistake is one tap to revert.
+    LaunchedEffect(uiState.pendingDeletion?.id) {
+        if (uiState.pendingDeletion == null) return@LaunchedEffect
+        val result = snackbarHostState.showSnackbar(
+            message = deletedMessage,
+            actionLabel = undoLabel,
+            withDismissAction = true,
+            duration = SnackbarDuration.Long,
         )
+        if (result == SnackbarResult.ActionPerformed) currentOnUndo() else currentOnCommit()
+    }
+    // Leaving the screen with the snackbar still up commits the delete.
+    DisposableEffect(Unit) { onDispose { currentOnCommit() } }
 
-        if (uiState.transactions.isEmpty()) {
-            EmptyState(message = stringResource(R.string.transactions_empty_filtered))
-        } else {
-            LazyColumn(
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                items(uiState.transactions, key = { it.id }) { transaction ->
-                    TransactionItem(
-                        transaction = transaction,
-                        currencySymbol = uiState.currencySymbol,
-                        customCategories = uiState.customCategories,
-                        onClick = onStartEditing,
-                        onDelete = { pendingDelete = it },
-                    )
+    Box(modifier = modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            FilterRow(
+                filters = uiState.filters,
+                onCategorySelected = onCategorySelected,
+                onDateRangeSelected = onDateRangeSelected,
+            )
+
+            if (uiState.transactions.isEmpty()) {
+                EmptyState(message = stringResource(R.string.transactions_empty_filtered))
+            } else {
+                LazyColumn(
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(uiState.transactions, key = { it.id }) { transaction ->
+                        SwipeToDeleteItem(onDelete = { onDelete(transaction) }) {
+                            TransactionItem(
+                                transaction = transaction,
+                                currencySymbol = uiState.currencySymbol,
+                                customCategories = uiState.customCategories,
+                                onClick = onStartEditing,
+                                // The trash button stays as the non-gesture alternative to swiping.
+                                onDelete = onDelete,
+                            )
+                        }
+                    }
                 }
             }
         }
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
     }
 
     uiState.editingTransaction?.let { editing ->
@@ -109,30 +153,37 @@ private fun TransactionsContent(
             onDismiss = onCancelEditing,
         )
     }
+}
 
-    pendingDelete?.let { transaction ->
-        AlertDialog(
-            onDismissRequest = { pendingDelete = null },
-            title = { Text(stringResource(R.string.dialog_delete_transaction_title)) },
-            text = {
-                Text(
-                    stringResource(
-                        R.string.dialog_delete_transaction_message,
-                        transactionDisplayDescription(transaction),
-                    ),
+@Composable
+private fun SwipeToDeleteItem(onDelete: () -> Unit, content: @Composable () -> Unit) {
+    val currentOnDelete by rememberUpdatedState(onDelete)
+    // Plain remember, not rememberSwipeToDismissBoxState(): that one is saveable, so after Undo the
+    // row would be restored with its saved "dismissed" value and SwipeToDismissBox would call
+    // onDismiss again, deleting the row a second time.
+    val threshold = SwipeToDismissBoxDefaults.positionalThreshold
+    val state = remember { SwipeToDismissBoxState(SwipeToDismissBoxValue.Settled, threshold) }
+    SwipeToDismissBox(
+        state = state,
+        onDismiss = { currentOnDelete() },
+        enableDismissFromStartToEnd = false,
+        backgroundContent = {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(MaterialTheme.colorScheme.error)
+                    .padding(horizontal = 24.dp),
+                contentAlignment = Alignment.CenterEnd,
+            ) {
+                Icon(
+                    Icons.Filled.Delete,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onError,
                 )
-            },
-            confirmButton = {
-                Button(onClick = {
-                    onDelete(transaction)
-                    pendingDelete = null
-                }) { Text(stringResource(R.string.action_delete)) }
-            },
-            dismissButton = {
-                OutlinedButton(onClick = { pendingDelete = null }) { Text(stringResource(R.string.action_cancel)) }
-            },
-        )
-    }
+            }
+        },
+    ) { content() }
 }
 
 @Composable

@@ -315,4 +315,8 @@
     <string name="widget_description">Kontostand + schnelle Spracheingabe</string>
     <string name="widget_balance_masked">••••••</string>
     <string name="widget_add_transaction">Transaktion hinzufügen</string>
+    <string name="cd_current_month">Zum aktuellen Monat</string>
+    <string name="transaction_deleted">Transaktion gelöscht</string>
+    <string name="action_undo">Rückgängig</string>
+    <string name="stats_other_categories">Sonstiges</string>
 </resources>

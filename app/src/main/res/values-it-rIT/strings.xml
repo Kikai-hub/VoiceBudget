@@ -315,4 +315,8 @@
     <string name="widget_description">Saldo + aggiunta vocale rapida</string>
     <string name="widget_balance_masked">••••••</string>
     <string name="widget_add_transaction">Aggiungi transazione</string>
+    <string name="cd_current_month">Vai al mese corrente</string>
+    <string name="transaction_deleted">Transazione eliminata</string>
+    <string name="action_undo">Annulla</string>
+    <string name="stats_other_categories">Tutto il resto</string>
 </resources>

@@ -315,4 +315,8 @@
     <string name="widget_description">बैलेंस + त्वरित वॉइस एंट्री</string>
     <string name="widget_balance_masked">••••••</string>
     <string name="widget_add_transaction">ट्रांज़ैक्शन जोड़ें</string>
+    <string name="cd_current_month">वर्तमान महीने पर जाएं</string>
+    <string name="transaction_deleted">लेन-देन हटाया गया</string>
+    <string name="action_undo">पूर्ववत करें</string>
+    <string name="stats_other_categories">बाकी सब</string>
 </resources>

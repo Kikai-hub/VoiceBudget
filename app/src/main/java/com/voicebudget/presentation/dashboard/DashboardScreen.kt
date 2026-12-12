@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -102,7 +103,11 @@ private fun DashboardContent(
         return
     }
 
-    LazyColumn(modifier = modifier.fillMaxSize()) {
+    // Bottom padding clears the stacked mic + manual-entry FABs so the last rows stay readable.
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = FabStackClearance),
+    ) {
         item {
             SummaryCard(
                 selectedMonth = uiState.selectedMonth,
@@ -399,3 +404,6 @@ private fun DashboardScreenEmptyPreview() {
         DashboardContent(uiState = DashboardUiState(isLoading = false))
     }
 }
+
+/** Height of the mic (64dp) + manual (48dp) FAB stack with spacing and margin. */
+private val FabStackClearance = 160.dp

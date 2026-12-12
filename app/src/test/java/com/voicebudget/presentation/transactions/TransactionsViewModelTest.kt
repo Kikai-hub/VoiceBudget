@@ -15,6 +15,7 @@ import com.voicebudget.fakes.FakeSettingsRepository
 import com.voicebudget.fakes.FakeTransactionRepository
 import com.voicebudget.fakes.FakeTransactionRunner
 import com.voicebudget.util.MainDispatcherRule
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -22,6 +23,7 @@ import org.junit.Test
 import java.time.Instant
 import java.time.ZoneId
 
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class TransactionsViewModelTest {
 
     @get:Rule
@@ -111,5 +113,44 @@ class TransactionsViewModelTest {
             viewModel.delete(initial.transactions[0])
             assertEquals(1, awaitItem().transactions.size)
         }
+    }
+
+    @Test
+    fun `undo after delete restores the row and keeps it in the repository`() = runTest {
+        val repository = FakeTransactionRepository(listOf(coffee, taxi))
+        val viewModel = buildViewModel(repository)
+
+        viewModel.uiState.test {
+            skipItems(1)
+            val initial = awaitItem()
+            val target = initial.transactions[0]
+            viewModel.delete(target)
+            val hidden = awaitItem()
+            assertEquals(target, hidden.pendingDeletion)
+            assertEquals(1, hidden.transactions.size)
+
+            viewModel.undoDelete()
+            val restored = awaitItem()
+            assertEquals(null, restored.pendingDeletion)
+            assertEquals(2, restored.transactions.size)
+        }
+        assertEquals(2, repository.current.value.size)
+    }
+
+    @Test
+    fun `commit deletes the pending transaction from the repository`() = runTest {
+        val repository = FakeTransactionRepository(listOf(coffee, taxi))
+        val viewModel = buildViewModel(repository)
+
+        viewModel.uiState.test {
+            skipItems(1)
+            val initial = awaitItem()
+            viewModel.delete(initial.transactions[0])
+            awaitItem()
+            viewModel.commitPendingDeletion()
+            cancelAndIgnoreRemainingEvents()
+        }
+        advanceUntilIdle()
+        assertEquals(1, repository.current.value.size)
     }
 }

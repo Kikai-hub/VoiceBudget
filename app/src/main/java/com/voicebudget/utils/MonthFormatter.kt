@@ -13,3 +13,11 @@ fun formatMonthYear(yearMonth: YearMonth): String {
     val label = SimpleDateFormat("LLLL yyyy", locale).format(date)
     return label.replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
 }
+
+/** Short localized month for chart axes, e.g. "Sep" / "сент.". */
+fun formatMonthShort(yearMonth: YearMonth): String {
+    val locale = currentAppLocale() ?: Locale.getDefault()
+    val date = Date.from(yearMonth.atDay(1).atStartOfDay(ZoneId.systemDefault()).toInstant())
+    val label = SimpleDateFormat("LLL", locale).format(date)
+    return label.replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
+}

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -32,6 +33,15 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.voicebudget.R
 import com.voicebudget.presentation.components.categoryLabel
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.patrykandpatrick.vico.compose.cartesian.CartesianMeasuringContext
+import com.patrykandpatrick.vico.compose.cartesian.axis.Axis
+import com.patrykandpatrick.vico.compose.cartesian.data.CartesianValueFormatter
+import com.voicebudget.presentation.theme.PillShape
+import com.voicebudget.utils.formatMonthShort
+import kotlin.math.roundToInt
 import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
 import com.patrykandpatrick.vico.compose.cartesian.axis.HorizontalAxis
 import com.patrykandpatrick.vico.compose.cartesian.axis.VerticalAxis
@@ -43,11 +53,6 @@ import com.patrykandpatrick.vico.compose.cartesian.layer.rememberColumnCartesian
 import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
 import com.patrykandpatrick.vico.compose.common.Fill
 import com.patrykandpatrick.vico.compose.common.component.LineComponent
-import com.patrykandpatrick.vico.compose.pie.PieChart
-import com.patrykandpatrick.vico.compose.pie.PieChartHost
-import com.patrykandpatrick.vico.compose.pie.rememberPieChart
-import com.patrykandpatrick.vico.compose.pie.data.PieChartModelProducer
-import com.patrykandpatrick.vico.compose.pie.data.pieSeries
 import com.voicebudget.presentation.components.EmptyState
 import com.voicebudget.presentation.components.LoadingState
 import com.voicebudget.presentation.components.MonthNavigator
@@ -137,50 +142,75 @@ private fun StatisticsSection(title: String, content: @Composable () -> Unit) {
     }
 }
 
+/** Categories shown by name in the breakdown; the rest collapse into one "everything else" row. */
+private const val BREAKDOWN_TOP_N = 5
+
+private data class BreakdownRow(val label: String, val amount: Double, val color: Color)
+
+/**
+ * Horizontal bars with share-of-total, largest first. Replaces the pie chart: slices are hard
+ * to compare beyond ~5 categories, and bars carry the label, amount and percent in plain text.
+ */
 @Composable
 private fun ExpenseBreakdownChart(
     breakdown: List<com.voicebudget.domain.model.CategoryAmount>,
     currencySymbol: String,
     modifier: Modifier = Modifier,
 ) {
-    val slices = breakdown.map { item ->
-        PieChart.Slice(fill = Fill(SolidColor(colorForCategory(item.category))))
-    }
-    val modelProducer = remember { PieChartModelProducer() }
-    val pieChart = rememberPieChart(sliceProvider = PieChart.SliceProvider.series(slices))
-
-    LaunchedEffect(breakdown) {
-        modelProducer.runTransaction {
-            pieSeries { series(breakdown.map { it.amount }) }
+    val sorted = breakdown.sortedByDescending { it.amount }
+    val total = sorted.sumOf { it.amount }.takeIf { it > 0.0 } ?: return
+    val otherLabel = stringResource(R.string.stats_other_categories)
+    val rows = buildList {
+        sorted.take(BREAKDOWN_TOP_N).forEach {
+            add(BreakdownRow(categoryLabel(it.category), it.amount, colorForCategory(it.category)))
+        }
+        val rest = sorted.drop(BREAKDOWN_TOP_N)
+        if (rest.isNotEmpty()) {
+            add(BreakdownRow(otherLabel, rest.sumOf { it.amount }, OtherCategoryColor))
         }
     }
 
-    Column(modifier = modifier) {
-        PieChartHost(
-            pieChart,
-            modelProducer,
-            Modifier
-                .fillMaxWidth()
-                .height(220.dp),
-        )
-        Column(modifier = Modifier.padding(top = 12.dp)) {
-            breakdown.forEach { item ->
-                Row(
+    Column(
+        modifier = modifier.padding(top = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        rows.forEach { row ->
+            val share = (row.amount / total).toFloat()
+            Column {
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        row.label,
+                        style = MaterialTheme.typography.bodyLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        "${(share * 100).roundToInt()}%",
+                        style = MaterialTheme.typography.bodyMedium.tabular(),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 8.dp),
+                    )
+                    Text(
+                        formatAmount(row.amount, currencySymbol),
+                        style = MaterialTheme.typography.bodyLarge.tabular(),
+                    )
+                }
+                Box(
                     modifier = Modifier
+                        .padding(top = 6.dp)
                         .fillMaxWidth()
-                        .padding(vertical = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                        .height(8.dp)
+                        .clip(PillShape)
+                        .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)),
                 ) {
-                    Row {
-                        Box(
-                            modifier = Modifier
-                                .size(12.dp)
-                                .clip(CircleShape)
-                                .background(colorForCategory(item.category)),
-                        )
-                        Text(categoryLabel(item.category), modifier = Modifier.padding(start = 8.dp))
-                    }
-                    Text(formatAmount(item.amount, currencySymbol), style = LocalTextStyle.current.tabular())
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(share.coerceIn(0.02f, 1f))
+                            .fillMaxHeight()
+                            .clip(PillShape)
+                            .background(row.color),
+                    )
                 }
             }
         }
@@ -206,17 +236,29 @@ private fun MonthlyTrendChart(
         }
     }
 
+    // Month names instead of the raw 0..5 series index on the x axis.
+    val monthLabels = remember(trend) { trend.map { formatMonthShort(it.yearMonth) } }
+    val bottomFormatter = remember(monthLabels) {
+        object : CartesianValueFormatter {
+            override fun format(
+                context: CartesianMeasuringContext,
+                value: Double,
+                verticalAxisPosition: Axis.Position.Vertical?,
+            ): CharSequence = monthLabels.getOrNull(value.roundToInt()) ?: ""
+        }
+    }
+
     val columnLayer = rememberColumnCartesianLayer(
         columnProvider = ColumnCartesianLayer.ColumnProvider.series(
-            LineComponent(fill = Fill(SolidColor(incomeColor))),
-            LineComponent(fill = Fill(SolidColor(expenseColor))),
+            LineComponent(fill = Fill(SolidColor(incomeColor)), thickness = TrendColumnThickness, shape = TrendColumnShape),
+            LineComponent(fill = Fill(SolidColor(expenseColor)), thickness = TrendColumnThickness, shape = TrendColumnShape),
         ),
     )
     val axisLabel = rememberAxisLabelComponent(style = TextStyle(color = axisLabelColor))
     val chart = rememberCartesianChart(
         columnLayer,
         startAxis = VerticalAxis.rememberStart(label = axisLabel),
-        bottomAxis = HorizontalAxis.rememberBottom(label = axisLabel),
+        bottomAxis = HorizontalAxis.rememberBottom(label = axisLabel, valueFormatter = bottomFormatter),
     )
 
     Column(modifier = modifier) {
@@ -237,6 +279,9 @@ private fun MonthlyTrendChart(
         }
     }
 }
+
+private val TrendColumnThickness = 10.dp
+private val TrendColumnShape = RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)
 
 @Composable
 private fun LegendEntry(color: androidx.compose.ui.graphics.Color, label: String) {

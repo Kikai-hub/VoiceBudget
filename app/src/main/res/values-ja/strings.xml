@@ -315,4 +315,8 @@
     <string name="widget_description">残高＋クイック音声入力</string>
     <string name="widget_balance_masked">••••••</string>
     <string name="widget_add_transaction">取引を追加</string>
+    <string name="cd_current_month">今月に移動</string>
+    <string name="transaction_deleted">取引を削除しました</string>
+    <string name="action_undo">元に戻す</string>
+    <string name="stats_other_categories">その他</string>
 </resources>

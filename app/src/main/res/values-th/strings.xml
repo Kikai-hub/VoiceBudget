@@ -315,4 +315,8 @@
     <string name="widget_description">ยอดคงเหลือ + เพิ่มด้วยเสียงอย่างรวดเร็ว</string>
     <string name="widget_balance_masked">••••••</string>
     <string name="widget_add_transaction">เพิ่มรายการ</string>
+    <string name="cd_current_month">ไปยังเดือนปัจจุบัน</string>
+    <string name="transaction_deleted">ลบรายการแล้ว</string>
+    <string name="action_undo">เลิกทำ</string>
+    <string name="stats_other_categories">อื่น ๆ ทั้งหมด</string>
 </resources>

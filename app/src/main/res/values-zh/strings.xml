@@ -314,4 +314,8 @@
     <string name="widget_description">余额 + 快速语音记账</string>
     <string name="widget_balance_masked">••••••</string>
     <string name="widget_add_transaction">添加交易</string>
+    <string name="cd_current_month">转到本月</string>
+    <string name="transaction_deleted">交易已删除</string>
+    <string name="action_undo">撤销</string>
+    <string name="stats_other_categories">其他</string>
 </resources>

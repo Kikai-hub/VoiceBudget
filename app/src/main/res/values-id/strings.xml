@@ -314,4 +314,8 @@
     <string name="widget_description">Saldo + tambah cepat via suara</string>
     <string name="widget_balance_masked">••••••</string>
     <string name="widget_add_transaction">Tambah transaksi</string>
+    <string name="cd_current_month">Ke bulan ini</string>
+    <string name="transaction_deleted">Transaksi dihapus</string>
+    <string name="action_undo">Urungkan</string>
+    <string name="stats_other_categories">Lainnya</string>
 </resources>

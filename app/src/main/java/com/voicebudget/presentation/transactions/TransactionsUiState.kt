@@ -23,4 +23,6 @@ data class TransactionsUiState(
     val editingTransaction: Transaction? = null,
     val currencySymbol: String = "₽",
     val customCategories: List<CustomCategory> = emptyList(),
+    /** Deleted row awaiting undo; drives the snackbar. */
+    val pendingDeletion: Transaction? = null,
 )

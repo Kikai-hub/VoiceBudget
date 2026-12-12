@@ -315,4 +315,8 @@
     <string name="widget_description">Balance + quick voice add</string>
     <string name="widget_balance_masked">••••••</string>
     <string name="widget_add_transaction">Add transaction</string>
+    <string name="cd_current_month">Go to current month</string>
+    <string name="transaction_deleted">Transaction deleted</string>
+    <string name="action_undo">Undo</string>
+    <string name="stats_other_categories">Everything else</string>
 </resources>

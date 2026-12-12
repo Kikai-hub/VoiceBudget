@@ -68,14 +68,23 @@ fun TransactionEditorDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    TransactionType.entries.forEachIndexed { index, entryType ->
-                        SegmentedButton(
-                            selected = type == entryType,
-                            onClick = { onTypeChange(entryType) },
-                            shape = SegmentedButtonDefaults.itemShape(index, TransactionType.entries.size),
-                        ) {
-                            Text(stringResource(if (entryType == TransactionType.EXPENSE) R.string.type_expense else R.string.income))
+                // Transfers are created by the wallet-transfer dialog (they need a source and a target
+                // wallet), so the editor only switches between expense and income, and an existing
+                // transfer keeps its type.
+                if (type != TransactionType.TRANSFER) {
+                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                        EditableTypes.forEachIndexed { index, entryType ->
+                            SegmentedButton(
+                                selected = type == entryType,
+                                onClick = { onTypeChange(entryType) },
+                                shape = SegmentedButtonDefaults.itemShape(index, EditableTypes.size),
+                            ) {
+                                Text(
+                                    stringResource(
+                                        if (entryType == TransactionType.EXPENSE) R.string.type_expense else R.string.income,
+                                    ),
+                                )
+                            }
                         }
                     }
                 }
@@ -141,3 +150,6 @@ fun TransactionEditorDialog(
         dismissButton = { OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
+
+/** Types the editor can switch between; transfers have their own dialog. */
+private val EditableTypes = listOf(TransactionType.EXPENSE, TransactionType.INCOME)

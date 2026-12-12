@@ -314,4 +314,8 @@
     <string name="widget_description">Saldo + snel spraakinvoer toevoegen</string>
     <string name="widget_balance_masked">••••••</string>
     <string name="widget_add_transaction">Transactie toevoegen</string>
+    <string name="cd_current_month">Naar huidige maand</string>
+    <string name="transaction_deleted">Transactie verwijderd</string>
+    <string name="action_undo">Ongedaan maken</string>
+    <string name="stats_other_categories">Al het andere</string>
 </resources>
