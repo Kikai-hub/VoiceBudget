@@ -15,6 +15,9 @@ import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.updateAll
 import androidx.glance.background
+import androidx.glance.color.ColorProvider as DayNightColorProvider
+import com.voicebudget.presentation.theme.Emerald800
+import com.voicebudget.presentation.theme.Emerald850
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
@@ -77,7 +80,8 @@ private fun WidgetContent(
     onOpenApp: Action,
     onAddClick: Action,
 ) {
-    Box(modifier = GlanceModifier.fillMaxSize().background(ColorProvider(Color(0xFF10B981)))) {
+    // Same dark emerald as the in-app hero card: white text on it is 6.5:1 (day) / 9.9:1 (night).
+    Box(modifier = GlanceModifier.fillMaxSize().background(DayNightColorProvider(day = Emerald800, night = Emerald850))) {
         Column(
             modifier = GlanceModifier
                 .fillMaxSize()
@@ -105,7 +109,7 @@ private fun WidgetContent(
             Text(
                 text = "+",
                 style = TextStyle(
-                    color = ColorProvider(Color(0xFF047857)),
+                    color = ColorProvider(Emerald800),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                 ),

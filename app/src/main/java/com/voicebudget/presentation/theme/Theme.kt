@@ -8,6 +8,10 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -17,11 +21,11 @@ private val LightColors = lightColorScheme(
     onPrimary = Color.White,
     primaryContainer = Emerald100,
     onPrimaryContainer = Emerald900,
-    secondary = IncomeGreen,
+    secondary = IncomeTextLight,
     onSecondary = Color.White,
     secondaryContainer = Emerald100,
     onSecondaryContainer = Emerald900,
-    error = ExpenseCoral,
+    error = ExpenseTextLight,
     onError = Color.White,
     background = BackgroundLight,
     onBackground = OnSurfaceLight,
@@ -52,8 +56,54 @@ private val DarkColors = darkColorScheme(
     outline = OutlineDark,
 )
 
-/** Signature brand gradient used for hero cards, the mic FAB and other highlight surfaces. */
-val EmeraldHeroGradient = Brush.linearGradient(listOf(Emerald400, Emerald700))
+/**
+ * Semantic colors Material's ColorScheme has no slot for. Every `*Text` / [warning] / [alert]
+ * color is >= 4.5:1 on its theme's surface; [onHero] / [onHeroMuted] are >= 4.5:1 on [heroGradient].
+ */
+@Immutable
+data class ExtendedColors(
+    val income: Color,
+    val expense: Color,
+    val warning: Color,
+    val alert: Color,
+    val heroGradient: Brush,
+    val heroShadow: Color,
+    val onHero: Color,
+    val onHeroMuted: Color,
+    val onHeroPill: Color,
+)
+
+/** Signature brand gradient: dark enough that white text on it passes WCAG AA (6.5:1 → 9.9:1). */
+val EmeraldHeroGradient = Brush.linearGradient(listOf(Emerald800, Emerald850))
+
+private val LightExtendedColors = ExtendedColors(
+    income = IncomeTextLight,
+    expense = ExpenseTextLight,
+    warning = WarningLight,
+    alert = AlertLight,
+    heroGradient = EmeraldHeroGradient,
+    heroShadow = Emerald700,
+    onHero = Color.White,
+    onHeroMuted = Color.White.copy(alpha = 0.9f),
+    onHeroPill = Color.White.copy(alpha = 0.12f),
+)
+
+private val DarkExtendedColors = LightExtendedColors.copy(
+    income = IncomeGreenDark,
+    expense = ExpenseCoralDark,
+    warning = WarningDark,
+    alert = AlertDark,
+)
+
+val LocalExtendedColors = staticCompositionLocalOf { LightExtendedColors }
+
+/** Access point for [ExtendedColors]: `VoiceBudgetColors.current.income`. */
+object VoiceBudgetColors {
+    val current: ExtendedColors
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalExtendedColors.current
+}
 
 @Composable
 fun VoiceBudgetTheme(
@@ -69,11 +119,14 @@ fun VoiceBudgetTheme(
         darkTheme -> DarkColors
         else -> LightColors
     }
+    val extendedColors = if (darkTheme) DarkExtendedColors else LightExtendedColors
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = VoiceBudgetTypography,
-        shapes = VoiceBudgetShapes,
-        content = content,
-    )
+    CompositionLocalProvider(LocalExtendedColors provides extendedColors) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = VoiceBudgetTypography,
+            shapes = VoiceBudgetShapes,
+            content = content,
+        )
+    }
 }

@@ -52,8 +52,11 @@ import com.voicebudget.presentation.components.EmptyState
 import com.voicebudget.presentation.components.LoadingState
 import com.voicebudget.presentation.components.MonthNavigator
 import com.voicebudget.presentation.goals.GoalsSection
+import com.voicebudget.presentation.theme.VoiceBudgetColors
 import com.voicebudget.presentation.theme.VoiceBudgetTheme
+import com.voicebudget.presentation.theme.tabular
 import com.voicebudget.utils.formatAmount
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.LaunchedEffect
 
 @Composable
@@ -177,7 +180,7 @@ private fun ExpenseBreakdownChart(
                         )
                         Text(categoryLabel(item.category), modifier = Modifier.padding(start = 8.dp))
                     }
-                    Text(formatAmount(item.amount, currencySymbol))
+                    Text(formatAmount(item.amount, currencySymbol), style = LocalTextStyle.current.tabular())
                 }
             }
         }
@@ -190,8 +193,8 @@ private fun MonthlyTrendChart(
     modifier: Modifier = Modifier,
 ) {
     val modelProducer = remember { CartesianChartModelProducer() }
-    val incomeColor = MaterialTheme.colorScheme.secondary
-    val expenseColor = MaterialTheme.colorScheme.error
+    val incomeColor = VoiceBudgetColors.current.income
+    val expenseColor = VoiceBudgetColors.current.expense
     val axisLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     LaunchedEffect(trend) {
@@ -216,13 +219,41 @@ private fun MonthlyTrendChart(
         bottomAxis = HorizontalAxis.rememberBottom(label = axisLabel),
     )
 
-    CartesianChartHost(
-        chart,
-        modelProducer,
-        modifier
-            .fillMaxWidth()
-            .height(220.dp),
-    )
+    Column(modifier = modifier) {
+        CartesianChartHost(
+            chart,
+            modelProducer,
+            Modifier
+                .fillMaxWidth()
+                .height(220.dp),
+        )
+        // Legend: series are otherwise told apart by color alone.
+        Row(
+            modifier = Modifier.padding(top = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            LegendEntry(color = incomeColor, label = stringResource(R.string.income))
+            LegendEntry(color = expenseColor, label = stringResource(R.string.expenses))
+        }
+    }
+}
+
+@Composable
+private fun LegendEntry(color: androidx.compose.ui.graphics.Color, label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier = Modifier
+                .size(12.dp)
+                .clip(CircleShape)
+                .background(color),
+        )
+        Text(
+            label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 6.dp),
+        )
+    }
 }
 
 private val sampleBreakdown = listOf(
@@ -317,15 +348,15 @@ private fun YearRow(
         Column(horizontalAlignment = Alignment.End) {
             Text(
                 value,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleMedium.tabular(),
                 color = valueColor ?: MaterialTheme.colorScheme.onSurface,
             )
             if (change != null) {
                 val good = if (higherIsGood) change >= 0 else change <= 0
                 Text(
                     stringResource(R.string.stats_year_change, (if (change > 0) "+" else "") + "$change%", previousYear),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (good) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall.tabular(),
+                    color = if (good) VoiceBudgetColors.current.income else VoiceBudgetColors.current.expense,
                 )
             }
         }

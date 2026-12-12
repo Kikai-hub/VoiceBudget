@@ -33,7 +33,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -49,10 +48,12 @@ import com.voicebudget.presentation.components.GoalContributionDialog
 import com.voicebudget.presentation.components.LoadingState
 import com.voicebudget.presentation.components.MonthNavigator
 import com.voicebudget.presentation.components.TransactionItem
-import com.voicebudget.presentation.theme.EmeraldHeroGradient
+import com.voicebudget.presentation.theme.AmountHeroStyle
 import com.voicebudget.presentation.theme.HeroCardShape
 import com.voicebudget.presentation.theme.PillShape
+import com.voicebudget.presentation.theme.VoiceBudgetColors
 import com.voicebudget.presentation.theme.VoiceBudgetTheme
+import com.voicebudget.presentation.theme.tabular
 import com.voicebudget.utils.formatAmount
 
 @Composable
@@ -293,10 +294,11 @@ private fun SummaryCard(
     combinedBalance: com.voicebudget.domain.usecase.CombinedBalance?,
     modifier: Modifier = Modifier,
 ) {
+    val colors = VoiceBudgetColors.current
     Box(
         modifier = modifier
             .clip(HeroCardShape)
-            .background(EmeraldHeroGradient)
+            .background(colors.heroGradient)
             .padding(20.dp),
     ) {
         Column {
@@ -306,18 +308,18 @@ private fun SummaryCard(
                 onPrevious = onPreviousMonth,
                 onNext = onNextMonth,
                 onCurrent = onCurrentMonth,
-                contentColor = Color.White,
+                contentColor = colors.onHero,
             )
             Text(
                 text = stringResource(R.string.balance),
                 style = MaterialTheme.typography.labelMedium,
-                color = Color.White.copy(alpha = 0.85f),
+                color = colors.onHeroMuted,
                 modifier = Modifier.padding(top = 4.dp),
             )
             Text(
                 text = formatAmount(balance, currencySymbol),
-                style = MaterialTheme.typography.displayLarge.copy(fontSize = MaterialTheme.typography.headlineLarge.fontSize),
-                color = Color.White,
+                style = AmountHeroStyle,
+                color = colors.onHero,
                 modifier = Modifier.padding(top = 4.dp, bottom = 16.dp),
             )
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -336,15 +338,15 @@ private fun SummaryCard(
                 Text(
                     text = "${stringResource(R.string.dashboard_combined_balance_label)}: " +
                         formatAmount(combinedBalance.amount, combinedBalance.currency.symbol),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White.copy(alpha = 0.85f),
+                    style = MaterialTheme.typography.bodyMedium.tabular(),
+                    color = colors.onHeroMuted,
                     modifier = Modifier.padding(top = 12.dp),
                 )
                 if (combinedBalance.hasUnavailableConversion) {
                     Text(
                         text = stringResource(R.string.dashboard_combined_balance_unavailable),
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.7f),
+                        color = colors.onHeroMuted,
                     )
                 }
             }
@@ -354,17 +356,18 @@ private fun SummaryCard(
 
 @Composable
 private fun StatPill(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, value: String) {
+    val colors = VoiceBudgetColors.current
     Row(
         modifier = Modifier
             .clip(PillShape)
-            .background(Color.White.copy(alpha = 0.16f))
+            .background(colors.onHeroPill)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.padding(end = 6.dp))
+        Icon(icon, contentDescription = null, tint = colors.onHero, modifier = Modifier.padding(end = 6.dp))
         Column {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.85f))
-            Text(value, style = MaterialTheme.typography.titleSmall, color = Color.White)
+            Text(label, style = MaterialTheme.typography.labelSmall, color = colors.onHeroMuted)
+            Text(value, style = MaterialTheme.typography.titleSmall.tabular(), color = colors.onHero)
         }
     }
 }

@@ -28,7 +28,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -37,6 +36,8 @@ import com.voicebudget.R
 import com.voicebudget.domain.model.CategoryBudgetLimit
 import com.voicebudget.domain.usecase.BudgetLimitProgress
 import com.voicebudget.presentation.components.categoryLabel
+import com.voicebudget.presentation.theme.VoiceBudgetColors
+import com.voicebudget.presentation.theme.tabular
 
 @Composable
 fun BudgetLimitsHost(
@@ -116,7 +117,7 @@ private fun BudgetLimitRow(
         ?: customCategories.firstOrNull { it.id == progress.limit.customCategoryId }?.name.orEmpty()
     val progressColor = when {
         progress.ratio >= 1.0 -> MaterialTheme.colorScheme.error
-        progress.ratio >= 0.9 -> Color(0xFFF59E0B)
+        progress.ratio >= 0.9 -> VoiceBudgetColors.current.warning
         else -> MaterialTheme.colorScheme.primary
     }
     Card(modifier = Modifier.fillMaxWidth(), elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
@@ -137,8 +138,9 @@ private fun BudgetLimitRow(
             )
             Text(
                 text = "${"%.0f".format(progress.spent)} / ${"%.0f".format(progress.limit.monthlyLimit)}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall.tabular(),
+                // Over/near the limit the figure takes the bar's color too, so the state isn't color-of-bar only.
+                color = if (progress.ratio >= 0.9) progressColor else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

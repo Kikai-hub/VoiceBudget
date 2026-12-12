@@ -65,6 +65,7 @@ import com.voicebudget.domain.advisor.AdviceType
 import com.voicebudget.domain.advisor.FinancialAdvice
 import com.voicebudget.presentation.components.EmptyState
 import com.voicebudget.presentation.components.LoadingState
+import com.voicebudget.presentation.theme.VoiceBudgetColors
 import com.voicebudget.presentation.theme.VoiceBudgetTheme
 import com.voicebudget.utils.formatAmount
 
@@ -320,8 +321,8 @@ private fun AdvisorNumberField(
 @Composable
 private fun priorityColor(priority: AdvicePriority): Color = when (priority) {
     AdvicePriority.CRITICAL -> MaterialTheme.colorScheme.error
-    AdvicePriority.HIGH -> Color(0xFFE65100)
-    AdvicePriority.MEDIUM -> Color(0xFFF57F17)
+    AdvicePriority.HIGH -> VoiceBudgetColors.current.alert
+    AdvicePriority.MEDIUM -> VoiceBudgetColors.current.warning
     AdvicePriority.LOW -> MaterialTheme.colorScheme.primary
 }
 

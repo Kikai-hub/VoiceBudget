@@ -30,7 +30,8 @@ import com.voicebudget.domain.model.CustomCategory
 import com.voicebudget.domain.model.Transaction
 import com.voicebudget.domain.model.TransactionType
 import com.voicebudget.domain.model.TransferDirection
-import com.voicebudget.presentation.theme.IncomeGreen
+import com.voicebudget.presentation.theme.VoiceBudgetColors
+import com.voicebudget.presentation.theme.tabular
 import com.voicebudget.utils.currentAppLocale
 import com.voicebudget.utils.formatAmount
 import java.text.SimpleDateFormat
@@ -102,13 +103,13 @@ fun TransactionItem(
                 val sign = if (isInflow) "+" else "-"
                 val color = when {
                     transaction.type == TransactionType.TRANSFER -> MaterialTheme.colorScheme.onSurfaceVariant
-                    isInflow -> IncomeGreen
-                    else -> MaterialTheme.colorScheme.error
+                    isInflow -> VoiceBudgetColors.current.income
+                    else -> VoiceBudgetColors.current.expense
                 }
                 Text(
                     text = "$sign${formatAmount(transaction.amount, currencySymbol)}",
                     color = color,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodyLarge.tabular(),
                     maxLines = 1,
                     softWrap = false,
                 )

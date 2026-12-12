@@ -1,6 +1,8 @@
 package com.voicebudget.presentation.theme
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
@@ -29,9 +31,13 @@ val VoiceBudgetTypography = base.copy(
     ),
 )
 
-/** Tabular, extra-bold style reserved for the hero balance figure on the dashboard. */
-val AmountHeroStyle = TextStyle(
-    fontWeight = FontWeight.ExtraBold,
-    fontSize = 40.sp,
-    letterSpacing = (-1).sp,
-)
+/** OpenType "tabular figures": every digit has the same width, so amounts line up and don't jitter. */
+private const val TABULAR_FIGURES = "tnum"
+
+/** Applies tabular figures to any text style — use for every money amount. */
+fun TextStyle.tabular(): TextStyle = copy(fontFeatureSettings = TABULAR_FIGURES)
+
+/** Hero balance figure on the dashboard summary card. */
+val AmountHeroStyle: TextStyle
+    @Composable
+    get() = MaterialTheme.typography.headlineLarge.tabular()
