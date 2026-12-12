@@ -39,12 +39,12 @@ private val LightColors = lightColorScheme(
 private val DarkColors = darkColorScheme(
     primary = Emerald400,
     onPrimary = Emerald900,
-    primaryContainer = Emerald700,
-    onPrimaryContainer = Emerald100,
+    primaryContainer = PrimaryContainerDark,
+    onPrimaryContainer = OnContainerDark,
     secondary = IncomeGreenDark,
     onSecondary = Emerald900,
-    secondaryContainer = Emerald700,
-    onSecondaryContainer = Emerald100,
+    secondaryContainer = SecondaryContainerDark,
+    onSecondaryContainer = OnContainerDark,
     error = ExpenseCoralDark,
     onError = Color.Black,
     background = BackgroundDark,
@@ -52,7 +52,7 @@ private val DarkColors = darkColorScheme(
     surface = SurfaceDark,
     onSurface = OnSurfaceDark,
     surfaceVariant = SurfaceVariantDark,
-    onSurfaceVariant = Emerald100,
+    onSurfaceVariant = OnSurfaceVariantDark,
     outline = OutlineDark,
 )
 

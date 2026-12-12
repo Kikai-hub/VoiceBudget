@@ -44,6 +44,7 @@ import com.voicebudget.domain.model.Category
 import com.voicebudget.domain.model.MonthlySummary
 import com.voicebudget.domain.model.Transaction
 import com.voicebudget.domain.model.TransactionType
+import com.voicebudget.presentation.components.AnimatedAmountText
 import com.voicebudget.presentation.components.EmptyState
 import com.voicebudget.presentation.components.GoalContributionDialog
 import com.voicebudget.presentation.components.LoadingState
@@ -321,8 +322,9 @@ private fun SummaryCard(
                 color = colors.onHeroMuted,
                 modifier = Modifier.padding(top = 4.dp),
             )
-            Text(
-                text = formatAmount(balance, currencySymbol),
+            AnimatedAmountText(
+                amount = balance,
+                currencySymbol = currencySymbol,
                 style = AmountHeroStyle,
                 color = colors.onHero,
                 modifier = Modifier.padding(top = 4.dp, bottom = 16.dp),
@@ -331,12 +333,14 @@ private fun SummaryCard(
                 StatPill(
                     icon = Icons.Filled.ArrowUpward,
                     label = stringResource(R.string.income),
-                    value = formatAmount(income, currencySymbol),
+                    amount = income,
+                    currencySymbol = currencySymbol,
                 )
                 StatPill(
                     icon = Icons.Filled.ArrowDownward,
                     label = stringResource(R.string.expenses),
-                    value = formatAmount(expense, currencySymbol),
+                    amount = expense,
+                    currencySymbol = currencySymbol,
                 )
             }
             if (combinedBalance != null) {
@@ -360,7 +364,12 @@ private fun SummaryCard(
 }
 
 @Composable
-private fun StatPill(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, value: String) {
+private fun StatPill(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    amount: Double,
+    currencySymbol: String,
+) {
     val colors = VoiceBudgetColors.current
     Row(
         modifier = Modifier
@@ -372,7 +381,12 @@ private fun StatPill(icon: androidx.compose.ui.graphics.vector.ImageVector, labe
         Icon(icon, contentDescription = null, tint = colors.onHero, modifier = Modifier.padding(end = 6.dp))
         Column {
             Text(label, style = MaterialTheme.typography.labelSmall, color = colors.onHeroMuted)
-            Text(value, style = MaterialTheme.typography.titleSmall.tabular(), color = colors.onHero)
+            AnimatedAmountText(
+                amount = amount,
+                currencySymbol = currencySymbol,
+                style = MaterialTheme.typography.titleSmall,
+                color = colors.onHero,
+            )
         }
     }
 }

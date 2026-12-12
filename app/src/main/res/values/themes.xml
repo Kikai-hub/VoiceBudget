@@ -1,22 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <!--
-      MainActivity handles edge-to-edge itself via enableEdgeToEdge() + Compose insets, so the
-      legacy bar-coloring attributes AppCompat's base theme still carries (which Android 15
-      deprecates and Play Console's pre-launch report flags: setStatusBarColor/
-      setNavigationBarColor/LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES) are neutralized here rather
-      than left to inherit non-transparent defaults.
+      Edge-to-edge without androidx's enableEdgeToEdge(): its EdgeToEdgeApi26/28/29/35 classes call
+      Window.setStatusBarColor/setNavigationBarColor and set LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES,
+      which Play Console flags as APIs deprecated in Android 15. Instead MainActivity only calls
+      WindowCompat.setDecorFitsSystemWindows(window, false), the bars are made transparent here (theme
+      attributes, not API calls) and icon colors are set through WindowInsetsControllerCompat.
+      On Android 15+ (targetSdk 35+) the system enforces edge-to-edge and ignores these colors.
 
-      windowLayoutInDisplayCutoutMode="always" (LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS, API 30+) is
-      NOT set here: `tools:targetApi` only suppresses the lint warning, it does not gate the XML
-      attribute at runtime, and applying it below API 30 crashes PhoneWindow.generateLayout with
-      "Unknown windowLayoutInDisplayCutoutMode: 3" on first decor creation (reproduced on API 28).
-      It's set only in values-v30/themes.xml instead; androidx's enableEdgeToEdge() already applies
-      the appropriate SHORT_EDGES/DEFAULT mode for pre-30 devices at runtime.
+      Every API-level variant extends Base.Theme.VoiceBudget, so the shared items apply on all
+      levels (a values-vNN style with its own AppCompat parent would replace them wholesale).
     -->
-    <style name="Theme.VoiceBudget" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <item name="android:windowDrawsSystemBarBackgrounds">false</item>
+    <style name="Base.Theme.VoiceBudget" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <!--
+          API 28 has no automatic navigation-bar contrast scrim, so a translucent dark bar keeps the
+          3-button navigation icons (white there) readable over light content. API 29+ variants
+          use a transparent bar with android:enforceNavigationBarContrast instead.
+        -->
+        <item name="android:navigationBarColor">#66000000</item>
     </style>
+
+    <style name="Theme.VoiceBudget" parent="Base.Theme.VoiceBudget" />
 </resources>

@@ -40,3 +40,12 @@ val SurfaceVariantDark = Color(0xFF1E2925)
 val BackgroundDark = Color(0xFF0D1311)
 val OutlineDark = Color(0xFF2B3935)
 val OnSurfaceDark = Color(0xFFE3F1EB)
+
+// Dark containers: muted deep emerald instead of saturated #00875A blocks. Text on them is >= 10:1
+// (the old Emerald100-on-Emerald700 advice cards were 3.98:1, below WCAG AA).
+val PrimaryContainerDark = Color(0xFF0F4A39)
+val SecondaryContainerDark = Color(0xFF123A2F)
+val OnContainerDark = Color(0xFFC9F2E0)
+
+/** Secondary text in dark: 8:1 on SurfaceDark, clearly below primary text (16:1) in the hierarchy. */
+val OnSurfaceVariantDark = Color(0xFF9DB5AB)
